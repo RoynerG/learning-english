@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DECKS, DIALOGUES, READINGS, UNITS, hasWord, lookup } from '../src/lib/content'
+import { FAMOUS } from '../src/content/famous'
+import { DECKS, DIALOGUES, READINGS, UNITS, hasWord, lookup, words } from '../src/lib/content'
 import { gap, lesson, levelExam, placementBlock, raceItems, skillExam, songGaps, weeklyExam } from '../src/lib/exercises'
 import { checkText, scoreSpeech } from '../src/lib/grade'
 import { TENSES, gymItem, gymSet } from '../src/lib/gym'
@@ -37,6 +38,12 @@ describe('ejercicios', () => {
     expect(new Set(gymSet(['pres'], 10).map((e) => e.answer)).size).toBe(10)
   })
   it('canciones', () => { for (const g of songGaps(['Row, row, row your boat', 'the and'])) expect(g.line).toContain(g.word) })
+})
+describe('canciones famosas', () => {
+  it('datos completos, sin palabras repetidas y con enlaces válidos', () => {
+    expect(new Set(FAMOUS.map((f) => f.yt)).size).toBe(FAMOUS.length)
+    for (const f of FAMOUS) { expect(f.yt, f.id).toMatch(/^[\w-]{11}$/); expect(new Set([...f.hear, ...f.trap]).size, f.id).toBe(10); expect(f.q).toHaveLength(3); for (const l of f.q) { const p = l.split('|').map((x) => x.trim()); expect(p, l).toHaveLength(5); expect(new Set(p.slice(1, 4)).size, l).toBe(3) } const w = words(f.vocab, 'x'); expect(w).toHaveLength(5); expect(w.every((x) => x.ex), f.id).toBe(true) }
+  })
 })
 describe('corrección', () => {
   it('acepta contracciones, mayúsculas y puntuación', () => { expect(checkText("i'm not tired", 'I am not tired.').ok).toBe(true); expect(checkText("She's here", 'She is here.').ok).toBe(true); expect(checkText("She isn't here", 'She is not here').ok).toBe(true); expect(checkText('She’d go', 'She would go').ok).toBe(true); expect(checkText('I cannot swim', "I can't swim").ok).toBe(true) })
