@@ -4,6 +4,13 @@ import b1 from '../content/b1'
 import b2 from '../content/b2'
 import c1 from '../content/c1'
 import c2 from '../content/c2'
+import more1 from '../content/more1'
+import more2 from '../content/more2'
+import plus1 from '../content/plus1'
+import plus2 from '../content/plus2'
+import readings2 from '../content/readings2'
+import dialogues2 from '../content/dialogues2'
+import { THEMES } from '../content/vocab'
 import readingsRaw from '../content/readings'
 import dialoguesRaw from '../content/dialogues'
 import { DECKS as RAW_DECKS } from '../content/decks'
@@ -45,10 +52,14 @@ function parseUnits(raw: string): Unit[] {
 }
 export const hasWord = (text: string, w: string) => new RegExp(`(^|[^a-z])${w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`).test(text.toLowerCase())
 
-export const UNITS = [a1, a2, b1, b2, c1, c2].flatMap(parseUnits)
+const more = new Map([more1, more2].flatMap(blocks).map((ls) => [ls[0].slice(2).trim(), ls.slice(1)]))
+export const UNITS = [a1, a2, b1, b2, c1, c2, plus1, plus2].flatMap(parseUnits).sort((a, b) => a.id < b.id ? -1 : 1)
+for (const u of UNITS) for (const l of more.get(u.id) ?? []) {
+  if (l.startsWith('s: ')) { const [en, es] = cut(l.slice(3)); u.sentences.push({ en, es }) } else u.quiz.push(mcq(l))
+}
 export const unitById = (id: string) => UNITS.find((u) => u.id === id)
 
-export const READINGS: Reading[] = blocks(readingsRaw).map((ls) => {
+export const READINGS: Reading[] = [readingsRaw, readings2].flatMap(blocks).map((ls) => {
   const [id, level, cat, title] = cut(ls[0].slice(2))
   const r: Reading = { id, level: level as Level, cat, title, paras: [], words: [], quiz: [] }
   for (const l of ls.slice(1)) {
@@ -60,7 +71,7 @@ export const READINGS: Reading[] = blocks(readingsRaw).map((ls) => {
   return r
 })
 
-export const DIALOGUES: Dialogue[] = blocks(dialoguesRaw).map((ls) => {
+export const DIALOGUES: Dialogue[] = [dialoguesRaw, dialogues2].flatMap(blocks).map((ls) => {
   const [id, level, title] = cut(ls[0].slice(2))
   const d: Dialogue = { id, level: level as Level, title, lines: [], quiz: [] }
   for (const l of ls.slice(1)) {
@@ -70,7 +81,7 @@ export const DIALOGUES: Dialogue[] = blocks(dialoguesRaw).map((ls) => {
   return d
 })
 
-export const DECKS = RAW_DECKS.map((d) => ({ id: d.id, name: d.name, level: d.level as Level, words: words(d.raw, d.id) }))
+export const DECKS = [...RAW_DECKS, ...THEMES].map((d) => ({ id: d.id, name: d.name, level: d.level as Level, words: words(d.raw, d.id) }))
 
 export const GLOSSARY = new Map<string, Word>()
 for (const w of [...UNITS.flatMap((u) => u.words), ...READINGS.flatMap((r) => r.words), ...DECKS.flatMap((d) => d.words), ...SERIES.flatMap((s) => words(s.vocab, 'series'))])

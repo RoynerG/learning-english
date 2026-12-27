@@ -46,5 +46,6 @@ export function CountUp({ to }: { to: number }) {
   useEffect(() => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(to); return } const t0 = performance.now(); let id = 0; const f = (t: number) => { const k = Math.min(1, (t - t0) / 900); setN(Math.round(to * (1 - (1 - k) ** 3))); if (k < 1) id = requestAnimationFrame(f) }; id = requestAnimationFrame(f); return () => cancelAnimationFrame(id) }, [to])
   return <>{n}</>
 }
-/** Un sello por lección aprobada. */
-export const STICKERS = ['👋', '🍎', '🏠', '☕', '❓', '🛋️', '🏊', '⏰', '🎧', '🍕', '📅', '🎁', '📖', '🚀', '🏆', '🧮', '🩺', '⛈️', '🌍', '💡', '🧳', '🌱', '🌧️', '🌈', '🏗️', '🧩', '🎯', '💬', '🔍', '🧸', '🔮', '🎬', '✂️', '🌠', '⚖️', '🔭', '🕰️', '🤝', '🎭', '🔦', '🕊️', '🧵', '📜', '🔬', '🎲', '🎨', '🪞', '🫖', '💼', '👑']
+/** Un sello por lección. Las primeras de cada nivel conservan el suyo. */
+const FIRST: Record<string, string[]> = { A1: ['👋', '🍎', '🏠', '☕', '❓', '🛋️', '🏊', '⏰', '🎧', '🍕', '🔢', '🦒', '🗺️', '👗', '📸', '💬'], A2: ['📅', '🎁', '📖', '🚀', '🏆', '🧮', '🩺', '⛈️', '🌍', '💡', '☂️', '🐢', '✈️', '👶', '📞', '👍'], B1: ['🧳', '🌱', '🌧️', '🌈', '🏗️', '🧩', '🎯', '🗣️', '🔍', '🧸', '🥱', '🤔', '🏋️', '👥', '🎉', '🛠️'], B2: ['🔮', '🎬', '✂️', '🌠', '⚖️', '🔭', '🕰️', '🤝', '🎩', '🪝', '🎙️', '🤖', '📧', '🧲', '📈', '⭐'], C1: ['🎭', '🔦', '🕊️', '🧵', '📜', '🔬', '🎲', '🌉', '🖋️', '🪢', '⚓', '🎤', '🧬', '🔎'], C2: ['🎨', '🪞', '🫖', '💼', '👑', '🪓', '🎓', '🇬🇧', '🃏', '💎'] }
+export const stickerOf = (id: string) => FIRST[id.slice(0, 2).toUpperCase()]?.[Number(id.slice(3)) - 1] ?? '🌟'

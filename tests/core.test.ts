@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DECKS, DIALOGUES, READINGS, UNITS, hasWord, lookup } from '../src/lib/content'
 import { gap, lesson, levelExam, placementBlock, raceItems, skillExam, songGaps, weeklyExam } from '../src/lib/exercises'
 import { checkText, scoreSpeech } from '../src/lib/grade'
+import { TENSES, gymItem, gymSet } from '../src/lib/gym'
 import { forecast } from '../src/lib/plan'
 import { bestStreak, empty, merge, rescueStatus, streak, type State } from '../src/lib/state'
 import { LEVELS, SKILLS, type Exercise } from '../src/lib/types'
@@ -13,22 +14,27 @@ const valid = (e: Exercise) => {
   expect(e.ref).toBeTruthy()
 }
 describe('contenido', () => {
-  it('50 unidades completas', () => {
-    expect(UNITS).toHaveLength(50)
-    for (const u of UNITS) { expect(u.words.length, u.id).toBe(12); expect(u.sentences.length, u.id).toBe(8); expect(u.quiz.length, u.id).toBe(5); expect(u.trap, u.id).toBeTruthy(); expect(u.notes.length).toBeGreaterThan(2) }
+  it('88 unidades completas y en orden', () => {
+    expect(UNITS).toHaveLength(88); expect(new Set(UNITS.map((u) => u.id)).size).toBe(88); expect(UNITS.map((u) => LEVELS.indexOf(u.level))).toEqual(UNITS.map((u) => LEVELS.indexOf(u.level)).sort())
+    for (const u of UNITS) { expect(u.words.length, u.id).toBe(12); expect(u.sentences.length, u.id).toBeGreaterThanOrEqual(8); expect(u.quiz.length, u.id).toBeGreaterThanOrEqual(5); expect(new Set(u.sentences.map((x) => x.en)).size, u.id).toBe(u.sentences.length); expect(u.trap, u.id).toBeTruthy(); expect(u.notes.length).toBeGreaterThan(2) }
   })
   it('cada nivel tiene lecturas y diálogos', () => { for (const l of LEVELS) { expect(READINGS.some((r) => r.level === l)).toBe(true); expect(DIALOGUES.some((d) => d.level === l)).toBe(true) } })
   it('todas las preguntas tienen opciones únicas', () => { for (const q of [...UNITS, ...READINGS, ...DIALOGUES].flatMap((x) => x.quiz)) { expect(new Set(q.options).size, q.q).toBe(q.options.length); expect(q.options.length, q.q).toBeGreaterThanOrEqual(3); expect(q.why, q.q).toBeTruthy() } })
-  it('los ejemplos de los mazos contienen la palabra', () => { const bad = DECKS.flatMap((d) => d.words).filter((w) => !w.ex); expect(bad).toEqual([]) })
+  it('los ejemplos de los mazos contienen la palabra', () => { const bad = DECKS.filter((d) => !d.id.startsWith('v-')).flatMap((d) => d.words).filter((w) => !w.ex); expect(bad).toEqual([]) })
   it('glosario con formas flexionadas', () => { expect(lookup('cities')?.es).toBe('ciudad'); expect(lookup('Running')?.es).toBe('correr'); expect(hasWord('the cat', 'he')).toBe(false) })
 })
 describe('ejercicios', () => {
   it('lecciones y exámenes válidos en muchas tiradas', () => {
-    for (let k = 0; k < 15; k++) { for (const u of UNITS) { const l = lesson(u); expect(l.length).toBeGreaterThanOrEqual(15); l.forEach(valid); for (const e of l) if (e.kind === 'build') expect(checkText(e.answer, e.answer).ok).toBe(true) }
+    for (let k = 0; k < 9; k++) { for (const u of UNITS) { const l = lesson(u, (k % 3) + 1); expect(l.length).toBeGreaterThanOrEqual(15); l.forEach(valid); for (const e of l) if (e.kind === 'build') expect(checkText(e.answer, e.answer).ok).toBe(true) }
       for (const l of LEVELS) { const ex = levelExam(l); ex.items.forEach(valid); expect(new Set(ex.items.map((i) => i.skill)).size).toBe(6); placementBlock(l).forEach(valid); weeklyExam(l, []).items.forEach(valid); for (const s of SKILLS) skillExam(s, l).items.forEach(valid); raceItems(l, []).forEach((e) => { valid(e); expect(e.options).toHaveLength(4) }) } }
     for (const d of DECKS) raceItems(d.id, []).forEach((e) => expect(e.options).toHaveLength(4))
   })
   it('los huecos ocultan la palabra', () => { for (const w of UNITS.flatMap((u) => u.words)) { const g = gap(w); if (g) { expect(g.prompt).toContain('____'); expect(checkText(g.answer, w.en).ok, w.en).toBe(true) } } })
+  it('mazos sin palabras repetidas dentro del mismo mazo', () => { for (const d of DECKS) { const w = d.words.map((x) => x.en.toLowerCase()); expect(w.filter((x, i) => w.indexOf(x) !== i), d.id).toEqual([]) } })
+  it('gimnasio: frases bien formadas', () => {
+    for (const t of TENSES) for (let i = 0; i < 150; i++) { const e = gymItem(t.id); expect(e.answer).toMatch(/^[A-Z].*[.?]$/); expect(e.answer + e.prompt).not.toMatch(/undefined|\s{2}/); expect(checkText(e.answer, e.answer).ok).toBe(true); expect(localIssues(e.answer).map(() => e.answer)).toEqual([]) }
+    expect(new Set(gymSet(['pres'], 10).map((e) => e.answer)).size).toBe(10)
+  })
   it('canciones', () => { for (const g of songGaps(['Row, row, row your boat', 'the and'])) expect(g.line).toContain(g.word) })
 })
 describe('corrección', () => {

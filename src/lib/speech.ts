@@ -25,7 +25,7 @@ function utter(text: string, rate: number, second: boolean) {
 }
 export async function speak(text: string, slow = false): Promise<boolean> {
   if (!('speechSynthesis' in window)) return false
-  stopSpeaking(); const me = run, rate = getState().settings.rate * (slow ? 0.65 : 1)
+  text = text.replace(/\s*\([^)]*\)/g, ''); stopSpeaking(); const me = run, rate = getState().settings.rate * (slow ? 0.65 : 1)
   // Por frases: Chrome corta los textos largos a los ~15 s.
   for (const part of text.match(/[^.!?]+[.!?]*["”]?\s*/g) ?? [text]) { if (me !== run) return false; if (!(await utter(part.trim(), rate, false)) && me === run) return false }
   return me === run

@@ -1,5 +1,6 @@
 import { DECKS, DIALOGUES, READINGS, UNITS, hasWord } from './content'
 import { tokens } from './grade'
+import { UNIT_TENSE, gymSet } from './gym'
 import { LEVELS, type Dialogue, type Exercise, type Level, type Mcq, type Reading, type Skill, type Unit, type Word } from './types'
 
 export function shuffle<T>(xs: readonly T[], rnd = Math.random): T[] {
@@ -32,13 +33,18 @@ export const gap = (w: Word): Exercise | null => {
   return { kind: 'gap', skill: 'vocab', prompt: w.ex.replace(re, '____'), sub: w.es, answer: w.ex.match(re)?.[0] ?? w.en, why: w.ex, ref: w.src }
 }
 
-/** Lección estilo Duolingo: de reconocer a producir. */
-export function lesson(u: Unit): Exercise[] {
-  const s = shuffle(u.sentences), all = u.sentences.map((x) => x.en), w = shuffle(u.words), uniq = w.filter((x, i) => w.findIndex((y) => y.es === x.es) === i)
+/** Cada lección tiene tres vueltas: 1 conocer, 2 producir, 3 dominar. */
+export function lesson(u: Unit, round = 1): Exercise[] {
+  const base = round === 1 ? u.sentences.slice(0, 8) : round === 2 && u.sentences.length >= 16 ? u.sentences.slice(8) : u.sentences
+  const s = shuffle(base), all = u.sentences.map((x) => x.en), w = shuffle(u.words), uniq = w.filter((x, i) => w.findIndex((y) => y.es === x.es) === i)
+  const S = (i: number) => s[i % s.length]
   const match = (ws: Word[]): Exercise => ({ kind: 'match', skill: 'vocab', prompt: 'Une las parejas', pairs: ws.map((x) => [x.en, x.es]), answer: '', ref: u.id })
   const gaps = w.map(gap).filter((x): x is Exercise => !!x).slice(0, 2)
-  const q = shuffle(u.quiz).map((m) => fromMcq(m, u.id, 'grammar'))
-  return [match(uniq.slice(0, 5)), q[0], build(s[0], u.id, all), q[1], dictation(s[1], u.id), match(uniq.slice(5, 10)), speakIt(s[2], u.id), q[2], build(s[3], u.id, all), ...gaps, q[3], dictation(s[4], u.id), typeIt(s[5], u.id), speakIt(s[6], u.id), q[4], typeIt(s[7], u.id)]
+  const q = shuffle(round === 1 ? u.quiz.slice(0, 5) : u.quiz).map((m) => fromMcq(m, u.id, 'grammar'))
+  if (round === 1) return [match(uniq.slice(0, 5)), q[0], build(S(0), u.id, all), q[1], dictation(S(1), u.id), match(uniq.slice(5, 10)), speakIt(S(2), u.id), q[2], build(S(3), u.id, all), ...gaps, q[3], dictation(S(4), u.id), typeIt(S(5), u.id), speakIt(S(6), u.id), q[4], typeIt(S(7), u.id)]
+  if (round === 2) return [match(uniq.slice(0, 5)), build(S(0), u.id, all), dictation(S(1), u.id), q[0], typeIt(S(2), u.id), speakIt(S(3), u.id), ...gaps, build(S(4), u.id, all), dictation(S(5), u.id), q[1], typeIt(S(6), u.id), speakIt(S(7), u.id), q[2], typeIt(S(0), u.id), dictation(S(3), u.id), q[3]]
+  const t = UNIT_TENSE[u.id]
+  return [...(t ? gymSet(t, 4, u.id) : pick(u.words, 4).map((x) => vocabMcq(x, u.words, true))), dictation(S(0), u.id), typeIt(S(1), u.id), speakIt(S(2), u.id), q[0], typeIt(S(3), u.id), dictation(S(4), u.id), speakIt(S(5), u.id), q[1], typeIt(S(6), u.id), speakIt(S(7), u.id), q[2], dictation(S(8), u.id), typeIt(S(9), u.id), q[3]]
 }
 
 const at = <T extends { level: Level }>(xs: readonly T[], l: Level) => xs.filter((x) => x.level === l)

@@ -1,6 +1,7 @@
 import { Mic, Square } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { SOUNDS, TALKS } from '../content/extras'
+import { SOUNDS as BASE_SOUNDS, TALKS } from '../content/extras'
+import { MORE_SOUNDS, RHYTHM, STRESS, TWISTERS } from '../content/speech'
 import { aiTalk, useSync, type AiTurn } from '../lib/api'
 import { UNITS } from '../lib/content'
 import { shuffle } from '../lib/exercises'
@@ -12,9 +13,10 @@ import { LEVELS, type Level } from '../lib/types'
 import { Badge, Head, Say, Tabs } from '../ui/bits'
 import { SpeakBox } from '../ui/Player'
 
+const SOUNDS = [...BASE_SOUNDS, ...MORE_SOUNDS]
 export function Speak({ id }: { id?: string }) {
-  const [tab, setTab] = useState<'sound' | 'shadow' | 'talk'>(id ? 'talk' : 'sound')
-  return <div className="stack"><Head back="#/practicar" title="Hablar" sub="La nota mide qué palabras se entendieron. Para afinar un sonido, compárate con el modelo." /><Tabs value={tab} set={setTab} items={[['sound', 'Sonidos'], ['shadow', 'Imitar frases'], ['talk', 'Conversación']]} />{tab === 'sound' ? <Sounds /> : tab === 'shadow' ? <Shadow /> : <Talks id={id} />}</div>
+  const [tab, setTab] = useState<'sound' | 'rhythm' | 'twist' | 'shadow' | 'talk'>(id ? 'talk' : 'sound')
+  return <div className="stack"><Head back="#/practicar" title="Hablar" sub="La nota mide qué palabras se entendieron. Para afinar un sonido, compárate con el modelo." /><Tabs value={tab} set={setTab} items={[['sound', 'Sonidos'], ['rhythm', 'Ritmo y acento'], ['twist', 'Trabalenguas'], ['shadow', 'Imitar frases'], ['talk', 'Conversación']]} />{tab === 'sound' ? <Sounds /> : tab === 'rhythm' ? <Rhythm /> : tab === 'twist' ? <Twist /> : tab === 'shadow' ? <Shadow /> : <Talks id={id} />}</div>
 }
 function Sounds() {
   const s = useStore(), [i, setI] = useState<number | null>(null), [quiz, setQuiz] = useState<{ say: string; opts: string[] } | null>(null), [msg, setMsg] = useState(''), [n, setN] = useState(0)
@@ -22,7 +24,15 @@ function Sounds() {
   const x = SOUNDS[i], ask = () => { const p = x.pairs[Math.floor(Math.random() * x.pairs.length)], w = p[Math.random() < 0.5 ? 0 : 1]; setMsg(''); setQuiz({ say: w, opts: [...p] }); void speak(w) }
   return <div className="stack"><button className="btn quiet" style={{ justifySelf: 'start' }} onClick={() => { setI(null); setQuiz(null); setMsg('') }}>← Todos los sonidos</button><section className="card stack"><h2>{x.ipa} {x.name}</h2><p>{x.tip}</p><ul className="list">{x.pairs.map(([a, b]) => <li key={a} className="row"><Say text={a} label={a} /><Say text={b} label={b} /></li>)}</ul></section>
     <section className="card stack"><h2>¿Cuál oyes?</h2><div className="row"><button className="btn go" onClick={ask}>{quiz ? 'Otra palabra' : 'Empezar'}</button>{quiz && <Say text={quiz.say} />}</div>{quiz && <div className="two" lang="en">{quiz.opts.map((o) => <button key={o} className="opt" disabled={!!msg} onClick={() => { const ok = o === quiz.say; addTally('listening', ok ? 1 : 0, 1, ok ? 2 : 0); setMsg(ok ? 'Correcto' : `Era «${quiz.say}»`) }}>{o}</button>)}</div>}{msg && <p role="status">{msg}</p>}</section>
-    <section className="card stack"><h2>Dilo tú</h2><SpeakBox key={x.id + n} target={x.phrases[n % x.phrases.length]} onResult={(r) => { if (r) { addTally('speaking', r.score >= 70 ? 1 : 0, 1, 3); markDone('snd-' + x.id) } setN(n + 1) }} /><Compare /></section></div>
+    <section className="card stack"><h2>Dilo tú</h2><SpeakBox key={x.id + n} target={x.phrases[n % x.phrases.length]} onResult={(r) => { if (r) { addTally('speaking', r.score >= 70 ? 1 : 0, 1, 3); markDone('snd-' + x.id); markDone('pron') } setN(n + 1) }} /><Compare /></section></div>
+}
+function Rhythm() {
+  return <div className="stack">{RHYTHM.map((r) => <section key={r.title} className="card stack tight"><h2>{r.title}</h2><p>{r.tip}</p><ul className="list">{r.lines.map(([t, h], i) => <li key={i} className="row"><Say text={t} /><Say text={t} slow /><span className="grow"><b lang="en">{t}</b><br /><span className="soft">{h}</span></span></li>)}</ul></section>)}
+    <h2>¿Dónde va el acento?</h2>{STRESS.map((g) => <section key={g.rule} className="card stack tight"><h3>{g.rule}</h3><p>{g.tip}</p><ul className="list">{g.words.map(([w, h]) => <li key={w} className="row"><Say text={w} /><span className="grow"><b lang="en">{w}</b><br /><span className="soft">{h}</span></span></li>)}</ul></section>)}</div>
+}
+function Twist() {
+  const [i, setI] = useState(0), t = TWISTERS[i]
+  return <section className="card stack"><div className="row"><Badge l={t.level} /><span className="soft">{t.focus}</span></div><p className="soft">Primero despacio y claro. Luego cada vez más rápido.</p><SpeakBox key={i} target={t.text} onResult={(r) => { if (r) { addTally('speaking', r.score >= 70 ? 1 : 0, 1, 4); markDone('pron') } setI((i + 1) % TWISTERS.length) }} /><Compare key={'t' + i} /></section>
 }
 /** Grabadora: escucha tu propia voz junto al modelo. */
 function Compare() {
