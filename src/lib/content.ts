@@ -8,9 +8,13 @@ import more1 from '../content/more1'
 import more2 from '../content/more2'
 import plus1 from '../content/plus1'
 import plus2 from '../content/plus2'
+import ext1 from '../content/ext1'
+import ext2 from '../content/ext2'
+import ext3 from '../content/ext3'
 import readings2 from '../content/readings2'
 import dialogues2 from '../content/dialogues2'
 import { THEMES } from '../content/vocab'
+import { THEMES2 } from '../content/vocab2'
 import readingsRaw from '../content/readings'
 import dialoguesRaw from '../content/dialogues'
 import { DECKS as RAW_DECKS } from '../content/decks'
@@ -53,7 +57,7 @@ function parseUnits(raw: string): Unit[] {
 export const hasWord = (text: string, w: string) => new RegExp(`(^|[^a-z])${w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`).test(text.toLowerCase())
 
 const more = new Map([more1, more2].flatMap(blocks).map((ls) => [ls[0].slice(2).trim(), ls.slice(1)]))
-export const UNITS = [a1, a2, b1, b2, c1, c2, plus1, plus2].flatMap(parseUnits).sort((a, b) => a.id < b.id ? -1 : 1)
+export const UNITS = [a1, a2, b1, b2, c1, c2, plus1, plus2, ext1, ext2, ext3].flatMap(parseUnits).sort((a, b) => a.id < b.id ? -1 : 1)
 for (const u of UNITS) for (const l of more.get(u.id) ?? []) {
   if (l.startsWith('s: ')) { const [en, es] = cut(l.slice(3)); u.sentences.push({ en, es }) } else u.quiz.push(mcq(l))
 }
@@ -81,7 +85,7 @@ export const DIALOGUES: Dialogue[] = [dialoguesRaw, dialogues2].flatMap(blocks).
   return d
 })
 
-export const DECKS = [...RAW_DECKS, ...THEMES].map((d) => ({ id: d.id, name: d.name, level: d.level as Level, words: words(d.raw, d.id) }))
+export const DECKS = [...RAW_DECKS, ...THEMES, ...THEMES2].map((d) => ({ id: d.id, name: d.name, level: d.level as Level, words: words(d.raw, d.id) }))
 
 export const GLOSSARY = new Map<string, Word>()
 for (const w of [...UNITS.flatMap((u) => u.words), ...READINGS.flatMap((r) => r.words), ...DECKS.flatMap((d) => d.words), ...SERIES.flatMap((s) => words(s.vocab, 'series'))])

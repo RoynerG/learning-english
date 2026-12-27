@@ -4,7 +4,7 @@ App personal para aprender inglés desde cero (A1) hasta C2, pensada para hispan
 
 ## Qué incluye
 
-- **Ruta**: 88 lecciones con tres vueltas cada una: conocer, producir y dominar.
+- **Ruta**: 150 lecciones con tres vueltas cada una: conocer, producir y dominar.
 - **Exámenes con nota**: ubicación, semanal, por nivel y por habilidad, con desglose y qué repasar.
 - **Racha con rescate**: si faltas de 1 a 3 días, una penitencia corta (examen y, desde 2 días, una lección) salva tu racha.
 - **Tarjetas** con repaso espaciado (FSRS) y mazos de tecnología, programación, datos, machine learning, LLM, trabajo y vida diaria.

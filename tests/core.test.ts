@@ -14,13 +14,14 @@ const valid = (e: Exercise) => {
   expect(e.ref).toBeTruthy()
 }
 describe('contenido', () => {
-  it('88 unidades completas y en orden', () => {
-    expect(UNITS).toHaveLength(88); expect(new Set(UNITS.map((u) => u.id)).size).toBe(88); expect(UNITS.map((u) => LEVELS.indexOf(u.level))).toEqual(UNITS.map((u) => LEVELS.indexOf(u.level)).sort())
+  it('150 unidades completas y en orden', () => {
+    expect(UNITS).toHaveLength(150); expect(new Set(UNITS.map((u) => u.id)).size).toBe(150); expect(UNITS.map((u) => LEVELS.indexOf(u.level))).toEqual(UNITS.map((u) => LEVELS.indexOf(u.level)).sort())
     for (const u of UNITS) { expect(u.words.length, u.id).toBe(12); expect(u.sentences.length, u.id).toBeGreaterThanOrEqual(8); expect(u.quiz.length, u.id).toBeGreaterThanOrEqual(5); expect(new Set(u.sentences.map((x) => x.en)).size, u.id).toBe(u.sentences.length); expect(u.trap, u.id).toBeTruthy(); expect(u.notes.length).toBeGreaterThan(2) }
   })
   it('cada nivel tiene lecturas y diálogos', () => { for (const l of LEVELS) { expect(READINGS.some((r) => r.level === l)).toBe(true); expect(DIALOGUES.some((d) => d.level === l)).toBe(true) } })
   it('todas las preguntas tienen opciones únicas', () => { for (const q of [...UNITS, ...READINGS, ...DIALOGUES].flatMap((x) => x.quiz)) { expect(new Set(q.options).size, q.q).toBe(q.options.length); expect(q.options.length, q.q).toBeGreaterThanOrEqual(3); expect(q.why, q.q).toBeTruthy() } })
   it('los ejemplos de los mazos contienen la palabra', () => { const bad = DECKS.filter((d) => !d.id.startsWith('v-')).flatMap((d) => d.words).filter((w) => !w.ex); expect(bad).toEqual([]) })
+  it('más de 3.000 palabras distintas', () => { expect(new Set([...UNITS, ...READINGS, ...DECKS].flatMap((u) => u.words.map((w) => w.en.toLowerCase().replace(/ \(.*\)/, '')))).size).toBeGreaterThan(3000) })
   it('glosario con formas flexionadas', () => { expect(lookup('cities')?.es).toBe('ciudad'); expect(lookup('Running')?.es).toBe('correr'); expect(hasWord('the cat', 'he')).toBe(false) })
 })
 describe('ejercicios', () => {
