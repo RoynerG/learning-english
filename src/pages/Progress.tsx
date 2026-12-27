@@ -3,6 +3,7 @@ import { dayTotals, skillStats, streak, today } from '../lib/state'
 import { dueCards, levelPassed, unitDone, useStore } from '../lib/store'
 import { LEVELS, SKILLS, SKILL_NAME, type Skill } from '../lib/types'
 import { Badge, Head, Meter } from '../ui/bits'
+import { STICKERS } from '../ui/Toto'
 import { refLink, refName } from '../ui/Report'
 
 const DO: Record<Skill, [string, string]> = { reading: ['Haz una lectura con preguntas', '#/practicar/leer'], listening: ['Haz dictados y diálogos', '#/practicar/escuchar'], speaking: ['Practica sonidos y frases', '#/practicar/hablar'], writing: ['Escribe un texto corto', '#/practicar/escribir'], grammar: ['Repasa tus errores', '#/practicar/errores'], vocab: ['Repasa tus tarjetas', '#/practicar/tarjetas'] }
@@ -16,6 +17,7 @@ export function Progress() {
   const facts: [string, string | number][] = [['Horas de estudio', (all.min / 60).toFixed(1).replace('.', ',')], ['Racha actual', `${streak(s)} ${streak(s) === 1 ? 'día' : 'días'}`], ['Estaciones completadas', `${UNITS.filter((u) => unitDone(s, u.id)).length} de 50`], ['Palabras dominadas', `${known} de ${cards.total}`]]
   return <div className="stack" style={{ gap: '1.5rem' }}><Head title="Tu progreso" />
     <dl className="grid" style={{ margin: 0, gridTemplateColumns: 'repeat(auto-fit, minmax(10rem, 1fr))' }}>{facts.map(([k, v]) => <div key={k} className="card"><dd className="num" style={{ margin: 0, fontSize: '1.6rem', fontWeight: 800 }}>{v}</dd><dt className="soft small">{k}</dt></div>)}</dl>
+    <section className="card stack"><h2>Tu álbum de sellos</h2><ul className="album">{UNITS.map((u, i) => { const on = unitDone(s, u.id); return <li key={u.id} className={on ? 'on popin' : ''} title={u.title} aria-label={`${u.title}: ${on ? 'conseguido' : 'pendiente'}`}>{on ? STICKERS[i] : i + 1}</li> })}</ul></section>
     <section className="card stack"><div><h2>Aciertos por habilidad</h2><p className="soft small">Últimos 30 días</p></div><div className="bars">{SKILLS.map((k) => <div key={k}><span>{SKILL_NAME[k]}</span><Meter label={SKILL_NAME[k]} v={st[k][1] ? (100 * st[k][0]) / st[k][1] : 0} /><span className="num soft small">{st[k][1] ? `${Math.round((100 * st[k][0]) / st[k][1])} % de ${st[k][1]}` : 'sin datos'}</span></div>)}</div>
       {weak ? <div className="note row between"><span>Tu punto más débil es <strong>{SKILL_NAME[weak].toLowerCase()}</strong>.</span><a className="btn" href={DO[weak][1]}>{DO[weak][0]}</a></div> : <p className="soft">Responde al menos cinco ejercicios de una habilidad para saber en qué mejorar.</p>}
       {weak && unseen.length > 0 && <p className="soft small">Aún sin datos suficientes: {unseen.map((k) => SKILL_NAME[k].toLowerCase()).join(', ')}.</p>}</section>

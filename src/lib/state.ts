@@ -6,7 +6,7 @@ export interface DayPart { xp: number; min: number; sk: Partial<Record<Skill, Ta
 export interface SavedCard { en: string; es: string; ex?: string; src: string; at: number; card: Card | null; del?: boolean }
 export interface Attempt { id: string; at: number; kind: string; ref: string; title: string; score: number; sk: Partial<Record<Skill, Tally>>; passed?: boolean; note?: string }
 export interface Mistake { key: string; at: number; skill: Skill; prompt: string; answer: string; given: string; why?: string; ref: string; n: number; fixed: boolean; options?: string[] }
-export interface Settings { at: number; name: string; minutes: number; months: number; start: string; level: Level | null; accent: 'en-US' | 'en-GB'; voice: string; rate: number; theme: 'auto' | 'light' | 'dark'; newPerDay: number }
+export interface Settings { at: number; name: string; minutes: number; months: number; start: string; level: Level | null; accent: 'en-US' | 'en-GB'; voice: string; rate: number; theme: 'auto' | 'light' | 'dark'; newPerDay: number; sound?: boolean }
 export interface State {
   v: 1; settings: Settings
   units: Record<string, { best: number; tries: number; at: number }>
@@ -19,7 +19,7 @@ export interface State {
 
 export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 export const empty = (): State => ({
-  v: 1, settings: { at: 0, name: '', minutes: 90, months: 8, start: today(), level: null, accent: 'en-US', voice: '', rate: 0.95, theme: 'auto', newPerDay: 15 },
+  v: 1, settings: { at: 0, name: '', minutes: 90, months: 8, start: today(), level: null, accent: 'en-US', voice: '', rate: 0.95, theme: 'auto', newPerDay: 15, sound: true },
   units: {}, cards: {}, attempts: [], mistakes: {}, days: {}, done: {},
 })
 export const isState = (x: unknown): x is State => {

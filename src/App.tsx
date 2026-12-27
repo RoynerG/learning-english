@@ -10,6 +10,7 @@ import { Progress } from './pages/Progress'
 import { RoutePage, UnitPage } from './pages/RoutePage'
 import { SettingsPage } from './pages/Settings'
 import { Today } from './pages/Today'
+import { Toto } from './ui/Toto'
 import { Welcome } from './pages/Welcome'
 
 const NAV = [['', 'Hoy', House], ['ruta', 'Ruta', RouteIcon], ['practicar', 'Practicar', Dumbbell], ['examenes', 'Exámenes', ClipboardCheck], ['progreso', 'Progreso', Gauge]] as const
@@ -33,7 +34,7 @@ export function App() {
   if (!s.settings.level) return <main className="player" style={{ maxWidth: '46rem' }}><Safe><Welcome /></Safe></main>
   const tab = { unidad: 'ruta', lectura: 'practicar' }[p] ?? p
   return <div className="shell">
-    <nav className="side" aria-label="Principal"><a href="#/" className="brand"><img src="/icon.svg" alt="" />Andén</a>
+    <nav className="side" aria-label="Principal"><a href="#/" className="brand"><Toto size={46} />Andén</a>
       {NAV.map(([k, n, I]) => <a key={k} href={'#/' + k} className="nav" aria-current={tab === k ? 'page' : undefined}><I size={22} />{n}</a>)}
       <div className="foot"><a href="#/ajustes" className="nav" aria-current={p === 'ajustes' ? 'page' : undefined}><Cog size={22} />Ajustes</a></div></nav>
     <main>{didSaveFail() && <p className="note no" role="alert">Este navegador no deja guardar tu progreso. Exporta una copia en Ajustes.</p>}

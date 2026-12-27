@@ -7,6 +7,8 @@ import { canRecognize, listen, speak, speakDialogue, stopSpeaking } from '../lib
 import { record } from '../lib/store'
 import type { Exercise, Skill } from '../lib/types'
 import { Rich, Say } from './bits'
+import { confetti, sfx } from './fx'
+import { Toto } from './Toto'
 import type { Tally } from '../lib/state'
 
 export interface Result { ex: Exercise; ok: boolean | null; given: string }
@@ -17,7 +19,7 @@ type Ans = { ok: boolean | null; given: string; note?: string }
 
 export function Player({ items, exam, minutes, title, onFinish, onExit }: { items: Exercise[]; exam?: boolean; minutes?: number; title: string; onFinish: (r: Result[]) => void; onExit: () => void }) {
   const [queue, setQueue] = useState(items), [i, setI] = useState(0), [ans, setAns] = useState<Ans | null>(null), [left, setLeft] = useState((minutes ?? 0) * 60)
-  const results = useRef<Result[]>([]), ended = useRef(false), ex = queue[i]
+  const combo = useRef(0), results = useRef<Result[]>([]), ended = useRef(false), ex = queue[i]
   const finish = useCallback(() => { if (ended.current) return; ended.current = true; stopSpeaking(); if (exam) for (const r of results.current) if (r.ok !== null) record(r.ex, r.ok, r.given); onFinish(results.current) }, [exam, onFinish])
   useEffect(() => () => stopSpeaking(), [])
   useEffect(() => {
@@ -31,7 +33,8 @@ export function Player({ items, exam, minutes, title, onFinish, onExit }: { item
   const answer = (a: Ans) => {
     if (ans || ended.current) return
     if (i < items.length) results.current.push({ ex, ok: a.ok, given: a.given })
-    if (exam) { next(); return }
+    if (exam) { sfx('pop'); next(); return }
+    if (a.ok) { combo.current++; sfx('ok'); if (combo.current % 5 === 0) { confetti(36); a = { ...a, note: `¡${combo.current} seguidas!` } } } else if (a.ok === false) { combo.current = 0; sfx('no') }
     if (a.ok !== null) record(ex, a.ok, a.given)
     if (a.ok === false && i < items.length) setQueue((q) => [...q, ex])
     setAns(a)
@@ -40,24 +43,27 @@ export function Player({ items, exam, minutes, title, onFinish, onExit }: { item
 
   return <div className={'player' + (ex.passage ? ' wide' : '')}>
     <div className="row"><button className="btn icon quiet" aria-label="Salir" onClick={() => { if (!results.current.length || confirm(exam ? '¿Salir del examen? Se perderán tus respuestas.' : '¿Salir de la lección?')) onExit() }}><X /></button>
-      <div className="meter grow" role="progressbar" aria-label={title} aria-valuenow={i} aria-valuemax={queue.length}><i style={{ width: `${(100 * i) / queue.length}%` }} /></div>
+      <div className="ride grow" role="progressbar" aria-label={title} aria-valuenow={i} aria-valuemax={queue.length}><div className="meter"><i style={{ width: `${(100 * i) / queue.length}%` }} /></div><span style={{ position: 'absolute', inset: '0 1.4rem' }}><RideToto at={(100 * i) / queue.length} mood={ans ? (ans.ok ? 'wow' : 'sad') : 'happy'} /></span></div>
       <span className="num soft small">{minutes ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : `${i + 1}/${queue.length}`}</span></div>
     {!exam && i >= items.length && <p className="note small">Repaso de una respuesta que fallaste.</p>}
-    <Item key={i} ex={ex} done={ans} onAnswer={answer} />
+    <div key={i} className="enter"><Item ex={ex} done={ans} onAnswer={answer} /></div>
     {ans && <Feedback ex={ex} ans={ans} next={next} accept={accept} />}
   </div>
 }
 
+function RideToto({ at, mood }: { at: number; mood: 'happy' | 'wow' | 'sad' }) { return <span style={{ position: 'absolute', left: `${at}%`, bottom: 0, transition: 'left 0.6s cubic-bezier(.34,1.56,.64,1)' }}><Toto size={44} mood={mood} /></span> }
+const YAY = ['¡Correcto!', '¡Muy bien!', '¡Genial!', '¡Eso es!', '¡Perfecto!']
 function Feedback({ ex, ans, next, accept }: { ex: Exercise; ans: Ans; next: () => void; accept: () => void }) {
   const b = useRef<HTMLButtonElement>(null)
   useEffect(() => { b.current?.focus() }, [])
   const showAnswer = ans.ok === false && ex.kind !== 'mcq' && ex.kind !== 'speak' && ex.kind !== 'match'
-  return <div className={`note stack tight ${ans.ok ? 'ok' : ans.ok === false ? 'no' : ''}`} role="status">
-    <strong>{ans.ok ? 'Correcto' : ans.ok === false ? 'Todavía no' : 'Omitido, no cuenta para tu nota'}</strong>
+  const [yay] = useState(() => YAY[Math.floor(Math.random() * YAY.length)])
+  return <div className={`note fb ${ans.ok ? 'ok popin' : ans.ok === false ? 'no enter' : ''}`} role="status"><Toto size={76} mood={ans.ok ? 'wow' : ans.ok === false ? 'sad' : 'happy'} /><div className="stack tight">
+    <strong>{ans.ok ? yay : ans.ok === false ? 'Todavía no' : 'Omitido, no cuenta para tu nota'}</strong>
     {showAnswer && <p lang="en">{ex.answer}</p>}{ans.note && <p>{ans.note}</p>}{ex.why && <p><Rich t={ex.why} /></p>}
-    <div className="row"><button ref={b} className="btn go" onClick={next}>Continuar<ArrowRight size={18} /></button>{ex.kind !== 'speak' && <Say text={ex.audio && !ex.audio.startsWith('@') ? ex.audio : /[a-z]/i.test(ex.answer) && ex.kind !== 'mcq' ? ex.answer : ex.why?.replace(/^Ejemplo: /, '') ?? ''} />}
+    <div className="row"><button ref={b} className="btn go" onClick={next}>Continuar<ArrowRight size={18} /></button>{ex.kind !== 'speak' && ex.kind !== 'match' && <Say text={ex.audio && !ex.audio.startsWith('@') ? ex.audio : /[a-z]/i.test(ex.answer) && ex.kind !== 'mcq' ? ex.answer : ex.prompt.includes('___') ? ex.prompt.replace(/_{2,}/, ex.answer) : ex.answer} />}
       {ans.ok === false && ex.kind === 'type' && <button className="btn quiet" onClick={accept}>Mi respuesta también vale</button>}</div>
-  </div>
+  </div></div>
 }
 
 function Item({ ex, done, onAnswer }: { ex: Exercise; done: Ans | null; onAnswer: (a: Ans) => void }) {
@@ -100,7 +106,7 @@ function Match({ pairs, onDone }: { pairs: [string, string][]; onDone: (miss: nu
   const tryPair = (a: string | null, b: string | null) => {
     setL(a); setR(b); setBad(false)
     if (!a || !b) return
-    if (pairs.some((p) => p[0] === a && p[1] === b)) { const h = [...hit, a, b]; setHit(h); if (h.length === pairs.length * 2) onDone(miss.current) } else { miss.current++; setBad(true) }
+    if (pairs.some((p) => p[0] === a && p[1] === b)) { const h = [...hit, a, b]; setHit(h); sfx('pop'); if (h.length === pairs.length * 2) onDone(miss.current) } else { miss.current++; setBad(true) }
     setL(null); setR(null)
   }
   return <><div className="two"><div className="opts" lang="en">{pairs.map(([a]) => <button key={a} className={`opt ${hit.includes(a) ? 'ok' : ''}`} disabled={hit.includes(a)} aria-pressed={l === a} onClick={() => { void speak(a); tryPair(a, r) }}>{a}</button>)}</div>

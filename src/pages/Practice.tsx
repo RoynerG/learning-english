@@ -1,4 +1,3 @@
-import { BookOpen, Clapperboard, Ear, Flag, GraduationCap, Layers, Mic, Music, PenLine, RotateCcw } from 'lucide-react'
 import { CHANNELS, SERIES } from '../content/extras'
 import { words } from '../lib/content'
 import { addCards, dueCards, markDone, useStore } from '../lib/store'
@@ -15,8 +14,8 @@ import { Mistakes } from './Mistakes'
 export function Practice({ section, arg }: { section?: string; arg?: string }) {
   const s = useStore(), d = dueCards(s), open = Object.values(s.mistakes).filter((m) => !m.fixed).length
   switch (section) { case 'tarjetas': return <Cards />; case 'carrera': return <Race />; case 'leer': return <ReadHub />; case 'escuchar': return <Listen id={arg} />; case 'hablar': return <Speak id={arg} />; case 'escribir': return <Write id={arg} />; case 'canciones': return <Songs />; case 'series': return <Series />; case 'errores': return <Mistakes />; case 'canales': return <Channels /> }
-  const T = [['tarjetas', 'Tarjetas', `${d.due.length + d.fresh.length} por repasar hoy`, Layers], ['carrera', 'Carrera', 'Preguntas contrarreloj con puntos', Flag], ['hablar', 'Hablar', 'Sonidos, frases y conversación', Mic], ['escuchar', 'Escuchar', 'Diálogos y dictados', Ear], ['leer', 'Leer', 'Lecturas y artículos de tecnología, datos e IA', BookOpen], ['escribir', 'Escribir', 'Textos con corrección y nota', PenLine], ['canciones', 'Canciones', 'Completa la letra', Music], ['series', 'Series', 'Qué ver según tu nivel', Clapperboard], ['errores', 'Mis errores', open ? `${open} por corregir` : 'Nada pendiente', RotateCcw], ['canales', 'Profes y canales', 'Explicaciones en video', GraduationCap]] as const
-  return <div className="stack" style={{ gap: '1.5rem' }}><Head title="Practicar" /><div className="grid">{T.map(([k, n, t, I]) => <a key={k} href={'#/practicar/' + k} className="card tile"><I size={26} /><h2>{n}</h2><span className="soft">{t}</span></a>)}</div></div>
+  const T = [['tarjetas', 'Tarjetas', `${d.due.length + d.fresh.length} por repasar hoy`, '🧠'], ['carrera', 'Carrera', '¡Contra el reloj!', '🏁'], ['hablar', 'Hablar', 'Sonidos y charlas', '🎤'], ['escuchar', 'Escuchar', 'Diálogos y dictados', '🎧'], ['leer', 'Leer', 'Historias, tech e IA', '📖'], ['escribir', 'Escribir', 'Con corrección', '✏️'], ['canciones', 'Canciones', 'Completa la letra', '🎵'], ['series', 'Series', 'Qué ver según tu nivel', '🍿'], ['errores', 'Mis errores', open ? `${open} por corregir` : 'Nada pendiente', '🩹'], ['canales', 'Profes y canales', 'En video', '🧑‍🏫']] as const
+  return <div className="stack" style={{ gap: '1.5rem' }}><Head title="¿A qué jugamos?" /><div className="toys">{T.map(([k, n, t, e], i) => <a key={k} href={'#/practicar/' + k} className={`toy t${i % 6} enter`} style={{ animationDelay: `${i * 40}ms` }}><span className="e" aria-hidden="true">{e}</span><h2>{n}</h2><span className="small">{t}</span></a>)}</div></div>
 }
 function Series() {
   const s = useStore()

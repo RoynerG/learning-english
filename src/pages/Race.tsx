@@ -4,6 +4,7 @@ import { raceItems } from '../lib/exercises'
 import { addAttempt, addXp, currentLevel, record, useStore } from '../lib/store'
 import { LEVELS } from '../lib/types'
 import { Head, Meter } from '../ui/bits'
+import { confetti, sfx } from '../ui/fx'
 import { percent, tally, type Result } from '../ui/Player'
 import { Report } from '../ui/Report'
 
@@ -14,7 +15,7 @@ export function Race() {
   const choose = useCallback((o: string) => {
     if (pick !== null || !ex) return
     const ok = o === ex.answer, t = Math.min(SECS, (performance.now() - t0.current) / 1000), c = ok ? combo + 1 : 0
-    setPick(o); setCombo(c); if (ok) setPts((p) => p + Math.round(1000 * (1 - t / SECS / 2)) + Math.min(c - 1, 5) * 100)
+    setPick(o); setCombo(c); sfx(ok ? 'ok' : 'no'); if (ok && c % 4 === 0) confetti(30); if (ok) setPts((p) => p + Math.round(1000 * (1 - t / SECS / 2)) + Math.min(c - 1, 5) * 100)
     res.current.push({ ex, ok, given: o || '(sin tiempo)' }); record(ex, ok, o || '(sin tiempo)')
   }, [pick, ex, combo])
   useEffect(() => { if (!on || pick !== null) return; t0.current = performance.now(); setLeft(SECS); const t = setInterval(() => setLeft(Math.max(0, SECS - (performance.now() - t0.current) / 1000)), 100); return () => clearInterval(t) }, [on, i, pick === null])

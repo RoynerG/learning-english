@@ -1,4 +1,5 @@
-import '@fontsource-variable/overpass/wght.css'
+import '@fontsource-variable/baloo-2/wght.css'
+import '@fontsource-variable/nunito/wght.css'
 import './styles.css'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'

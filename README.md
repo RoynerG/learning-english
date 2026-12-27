@@ -1,6 +1,6 @@
 # Andén
 
-App personal para aprender inglés desde cero (A1) hasta C2, pensada para hispanohablantes. Funciona en PC y móvil, se instala como app y guarda el progreso.
+App personal para aprender inglés desde cero (A1) hasta C2, pensada para hispanohablantes. Toto, un trencito, te acompaña. Funciona en PC y móvil, se instala como app y guarda el progreso.
 
 ## Qué incluye
 

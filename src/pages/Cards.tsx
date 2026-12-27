@@ -4,6 +4,7 @@ import { DECKS } from '../lib/content'
 import { addCards, dueCards, preview, removeCard, review, useStore } from '../lib/store'
 import { speak } from '../lib/speech'
 import { Badge, Head, Say } from '../ui/bits'
+import { sfx } from '../ui/fx'
 
 const RATES: [Grade, string][] = [[Rating.Again, 'Otra vez'], [Rating.Hard, 'Difícil'], [Rating.Good, 'Bien'], [Rating.Easy, 'Fácil']]
 function span(ms: number) { const m = ms / 60000; return m < 60 ? `${Math.max(1, Math.round(m))} min` : m < 1440 ? `${Math.round(m / 60)} h` : m < 43200 ? `${Math.round(m / 1440)} d` : `${Math.round(m / 43200)} mes` }
@@ -18,7 +19,9 @@ export function Cards() {
   useEffect(() => { if (!on || !c) return; const k = (e: KeyboardEvent) => { if (e.key === ' ' && !show) { e.preventDefault(); setShow(true) } else if (show && +e.key >= 1 && +e.key <= 4) rate(RATES[+e.key - 1][0]) }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) })
   if (on && c) { const p = show ? preview(c.en) : null
     return <div className="player"><div className="row between"><button className="btn quiet" onClick={() => setOn(false)}>← Terminar</button><span className="num soft">Quedan {d.due.length + d.fresh.length}</span></div>
-      <div className="card flash"><span className="w" lang={toEn ? 'es' : 'en'}>{toEn ? c.es : c.en}</span>{show ? <><span className="w" style={{ fontSize: '1.5rem' }}>{toEn ? c.en : c.es}</span>{c.ex && <p className="soft" lang="en">{c.ex}</p>}<Say text={c.ex ?? c.en} /></> : <p className="soft">{toEn ? 'Dilo en inglés en voz alta' : 'Recuerda qué significa'}</p>}</div>
+      <button key={c.en + c.at} className={`flip3 enter ${show ? 'on' : ''}`} onClick={() => { sfx('pop'); setShow(!show) }} aria-label={show ? 'Ver la pregunta' : 'Girar la tarjeta'}><span>
+        <span className="flash"><span className="w" lang={toEn ? 'es' : 'en'}>{toEn ? c.es : c.en}</span><span className="soft">{toEn ? 'Dilo en inglés en voz alta' : '¿Recuerdas qué significa?'}</span></span>
+        <span className="flash back">{show && <><span className="w" lang={toEn ? 'en' : 'es'}>{toEn ? c.en : c.es}</span>{c.ex && <span lang="en">{c.ex}</span>}</>}</span></span></button>{show && <div className="row" style={{ justifyContent: 'center' }}><Say text={c.ex ?? c.en} label="Escuchar" /></div>}
       {show ? <div className="rate">{RATES.map(([g, n]) => <button key={g} className={`btn ${g === Rating.Good ? 'go' : ''}`} onClick={() => rate(g)}>{n}<small className="num">{span(+p![g].card.due - Date.now())}</small></button>)}</div> : <button className="btn go big" onClick={() => setShow(true)}>Mostrar respuesta</button>}</div> }
   const list = Object.values(s.cards).filter((x) => !x.del && (!q || (x.en + x.es).toLowerCase().includes(q.toLowerCase()))).sort((a, b) => b.at - a.at)
   return <div className="stack" style={{ gap: '1.5rem' }}><Head back="#/practicar" title="Tarjetas" sub="Cada palabra vuelve justo antes de que la olvides." />

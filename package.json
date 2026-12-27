@@ -19,8 +19,8 @@
   "type": "module",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
-    "@fontsource-variable/overpass": "^6.0.1",
-    "@fontsource/overpass-mono": "^6.0.1",
+    "@fontsource-variable/baloo-2": "^6.0.1",
+    "@fontsource-variable/nunito": "^6.0.1",
     "@netlify/blobs": "^11.1.15",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
