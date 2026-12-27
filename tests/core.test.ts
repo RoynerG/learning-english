@@ -3,7 +3,7 @@ import { DECKS, DIALOGUES, READINGS, UNITS, hasWord, lookup } from '../src/lib/c
 import { gap, lesson, levelExam, placementBlock, raceItems, skillExam, songGaps, weeklyExam } from '../src/lib/exercises'
 import { checkText, scoreSpeech } from '../src/lib/grade'
 import { forecast } from '../src/lib/plan'
-import { empty, merge, streak, type State } from '../src/lib/state'
+import { bestStreak, empty, merge, rescueStatus, streak, type State } from '../src/lib/state'
 import { LEVELS, SKILLS, type Exercise } from '../src/lib/types'
 import { localIssues, rubric } from '../src/lib/writing'
 
@@ -51,5 +51,12 @@ describe('progreso', () => {
   const mk = (dev: string, xp: number, day = '2026-01-02'): State => ({ ...empty(), units: { u: { best: xp, tries: 1, at: xp } }, days: { [day]: { [dev]: { xp, min: 5, sk: { vocab: [1, 2] } } } }, attempts: [{ id: dev, at: xp, kind: 'k', ref: 'r', title: 't', score: 1, sk: {} }] })
   it('unir es conmutativo, idempotente y no duplica', () => { const a = mk('pc', 10), b = mk('movil', 20); a.settings.at = 1; b.settings.at = 2; const ab = merge(a, b); expect(merge(b, a)).toEqual(ab); expect(merge(ab, a)).toEqual(ab); expect(ab.attempts).toHaveLength(2); expect(Object.keys(ab.days['2026-01-02'])).toHaveLength(2); expect(ab.units.u.best).toBe(20) })
   it('racha', () => { const s = empty(); for (const d of ['2026-03-01', '2026-02-28', '2026-02-27']) s.days[d] = { x: { xp: 1, min: 1, sk: {} } }; expect(streak(s, new Date(2026, 2, 1, 12))).toBe(3); expect(streak(s, new Date(2026, 2, 2, 12))).toBe(3); expect(streak(s, new Date(2026, 2, 3, 12))).toBe(0) })
+  it('penitencia: 1 día pide examen, 2 o 3 también lección, más no acumula deuda', () => {
+    const now = new Date(2026, 2, 10, 12), mk = (...ds: string[]) => { const s = empty(); for (const d of ds) s.days[d] = { x: { xp: 1, min: 1, sk: {} } }; return s }, at = +now, a = { at, ref: '', title: '', score: 90, sk: {}, passed: true }
+    expect(rescueStatus(empty(), true, now)).toBeNull(); expect(rescueStatus(mk('2026-03-09'), true, now)).toBeNull(); expect(rescueStatus(mk('2026-03-05'), true, now)).toBeNull()
+    const one = mk('2026-03-07', '2026-03-08', '2026-03-10'); expect(streak(one, now)).toBe(1); expect(rescueStatus(one, true, now)).toMatchObject({ days: ['2026-03-09'], needLesson: false, complete: false, streak: 2 })
+    one.attempts.push({ ...a, id: '1', kind: 'rescue' }); expect(rescueStatus(one, true, now)!.complete).toBe(true); one.done['rescue-2026-03-09'] = 1; expect(rescueStatus(one, true, now)).toBeNull(); expect(streak(one, now)).toBe(3); expect(bestStreak(one)).toBe(3)
+    const two = mk('2026-03-07'); two.attempts.push({ ...a, id: '1', kind: 'rescue' }); expect(rescueStatus(two, true, now)).toMatchObject({ needLesson: true, complete: false }); two.attempts.push({ ...a, id: '2', kind: 'lesson' }); expect(rescueStatus(two, true, now)!.complete).toBe(true)
+  })
   it('pronóstico', () => { const f = forecast('A1', 90, 8); expect(f.hours).toBe(365); expect(f.reached).toBe('A2'); expect(forecast('A1', 180, 8).reached).toBe('B2') })
 })

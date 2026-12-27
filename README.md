@@ -6,6 +6,7 @@ App personal para aprender inglés desde cero (A1) hasta C2, pensada para hispan
 
 - **Ruta**: 50 lecciones con explicación en español, frases, vocabulario y ejercicios.
 - **Exámenes con nota**: ubicación, semanal, por nivel y por habilidad, con desglose y qué repasar.
+- **Racha con rescate**: si faltas de 1 a 3 días, una penitencia corta (examen y, desde 2 días, una lección) salva tu racha.
 - **Tarjetas** con repaso espaciado (FSRS) y mazos de tecnología, programación, datos, machine learning, LLM, trabajo y vida diaria.
 - **Carrera**: preguntas contrarreloj con puntos.
 - **Hablar**: sonidos difíciles, imitación de frases, grabadora y conversación.

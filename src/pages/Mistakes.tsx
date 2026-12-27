@@ -8,7 +8,7 @@ import { Head } from '../ui/bits'
 import { Player, type Result } from '../ui/Player'
 import { Report } from '../ui/Report'
 
-function toEx(m: Mistake): Exercise {
+export function toEx(m: Mistake): Exercise {
   const kind = m.key.split('|')[1] as Exercise['kind']
   return { kind, skill: m.skill, prompt: m.prompt, answer: m.answer, why: m.why, ref: m.ref, options: m.options && shuffle(m.options), audio: kind === 'dictation' || kind === 'speak' ? m.answer : m.ref.startsWith('d') && m.skill === 'listening' ? '@' + m.ref : undefined, passage: m.skill === 'reading' ? READINGS.find((r) => r.id === m.ref)?.paras : undefined }
 }

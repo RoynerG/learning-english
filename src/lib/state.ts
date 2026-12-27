@@ -61,11 +61,31 @@ export function dayTotals(s: State, day: string) {
   const parts = Object.values(s.days[day] ?? {})
   return { xp: parts.reduce((n, p) => n + p.xp, 0), min: parts.reduce((n, p) => n + p.min, 0) }
 }
+const active = (s: State, d: string) => dayTotals(s, d).xp > 0
+const saved = (s: State, d: string) => !!s.done['rescue-' + d]
+/** Días practicados seguidos. Un día rescatado une la racha, pero no suma. */
 export function streak(s: State, now = new Date()): number {
   const d = new Date(now); let n = 0
-  if (!dayTotals(s, today(d)).xp) d.setDate(d.getDate() - 1)
-  while (dayTotals(s, today(d)).xp > 0) { n++; d.setDate(d.getDate() - 1) }
+  if (!active(s, today(d))) d.setDate(d.getDate() - 1)
+  while (active(s, today(d)) || saved(s, today(d))) { if (active(s, today(d))) n++; d.setDate(d.getDate() - 1) }
   return n
+}
+export function bestStreak(s: State): number {
+  let best = 0
+  for (const d of Object.keys(s.days)) if (active(s, d)) { const [y, m, dd] = d.split('-').map(Number); best = Math.max(best, streak(s, new Date(y, m - 1, dd, 12))) }
+  return best
+}
+/** Con más días de ausencia no hay penitencia: se empieza de nuevo, sin deudas acumuladas. */
+export const MAX_RESCUE = 3
+/** Penitencia pendiente hoy, o null. 1 día: examen corto. 2 o 3 días: examen y una lección nueva aprobada. */
+export function rescueStatus(s: State, hasLesson: boolean, now = new Date()) {
+  const d = new Date(now), days: string[] = []
+  d.setDate(d.getDate() - 1)
+  while (days.length <= MAX_RESCUE && !active(s, today(d)) && !saved(s, today(d))) { days.push(today(d)); d.setDate(d.getDate() - 1) }
+  if (!days.length || days.length > MAX_RESCUE) return null
+  const did = (kind: string) => s.attempts.some((a) => a.kind === kind && a.passed && today(new Date(a.at)) === today(now))
+  const needLesson = days.length > 1 && hasLesson, exam = did('rescue'), lesson = did('lesson')
+  return { days, needLesson, exam, lesson, complete: exam && (!needLesson || lesson), streak: streak(s, d) }
 }
 /** Porcentaje de aciertos por habilidad en los últimos N días. */
 export function skillStats(s: State, days = 30, now = new Date()): Record<Skill, Tally> {
