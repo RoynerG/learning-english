@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { createEmptyCard, fsrs, type Card, type Grade } from 'ts-fsrs'
 import { UNITS } from './content'
-import { empty, isState, merge, today, type Attempt, type State } from './state'
+import { empty, isState, merge, setPace, today, type Attempt, type State } from './state'
 import { LEVELS, type Exercise, type Level, type Skill, type Word } from './types'
 
 const KEY = 'anden.state', DEV = 'anden.device'
@@ -11,7 +11,7 @@ const device = (() => { let d = localStorage.getItem(DEV); if (!d) localStorage.
 function load(): State {
   const raw = localStorage.getItem(KEY)
   if (!raw) return empty()
-  try { const s = JSON.parse(raw); if (isState(s)) return { ...s, settings: { ...empty().settings, ...s.settings } } } catch { /* se conserva la copia dañada abajo */ }
+  try { const s = JSON.parse(raw); if (isState(s)) return setPace({ ...s, settings: { ...empty().settings, ...s.settings } }) } catch { /* se conserva la copia dañada abajo */ }
   localStorage.setItem(KEY + '.damaged', raw)
   return empty()
 }
@@ -30,7 +30,7 @@ export function update(fn: (s: State) => void, silent = false) {
   persist(); emit(); if (!silent) changeSubs.forEach((f) => f())
 }
 export const getState = () => state
-export const absorb = (other: State) => { state = merge(state, other); persist(); emit() }
+export const absorb = (other: State) => { state = setPace(merge(state, other)); persist(); emit() }
 export const reset = () => { state = empty(); persist(); emit() }
 export const didSaveFail = () => saveFailed
 window.addEventListener('storage', (e) => { if (e.key === KEY && e.newValue) { try { const s = JSON.parse(e.newValue); if (isState(s)) { state = merge(state, s); emit() } } catch { /* ignorar */ } } })

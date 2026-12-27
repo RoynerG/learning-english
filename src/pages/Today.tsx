@@ -1,17 +1,17 @@
 import { Check, Settings } from 'lucide-react'
 import { UNITS } from '../lib/content'
-import { forecast } from '../lib/plan'
 import { dayTotals, streak, today } from '../lib/state'
 import { levelPassed, nextUnit, unitDone, useStore } from '../lib/store'
 import { daySteps } from '../lib/today'
 import { LEVELS } from '../lib/types'
+import { Goal } from '../ui/Goal'
 import { RescueCard } from './Rescue'
 import { Badge, Meter } from '../ui/bits'
 import { Scene } from '../ui/Toto'
 
 export function Today() {
   const s = useStore(), next = nextUnit(s), t = dayTotals(s, today()), st = streak(s), goal = s.settings.minutes
-  const steps = daySteps(s), todo = steps.find((x) => !x.done), nDone = steps.filter((x) => x.done).length, f = forecast(s.settings.level!, goal, s.settings.months)
+  const steps = daySteps(s), todo = steps.find((x) => !x.done), nDone = steps.filter((x) => x.done).length
   const wk = s.attempts.filter((a) => a.ref === 'weekly').at(-1), weekly = Object.keys(s.units).length > 1 && (!wk || Date.now() - wk.at > 6 * 864e5)
   const exam = LEVELS.find((x) => !levelPassed(s, x) && UNITS.filter((u) => u.level === x).every((u) => unitDone(s, u.id)))
   return <div className="stack" style={{ gap: '1.5rem' }}>
@@ -23,6 +23,6 @@ export function Today() {
     <RescueCard />
     <section className="stack tight"><div className="row between"><h2>Tu día</h2><span className="row small num"><b>{st > 0 ? `🔥 ${st} ${st > 1 ? 'días' : 'día'}` : ''}</b><b>⭐ {t.xp}</b><span>{t.min} de {goal} min</span><a href="#/ajustes" className="btn icon quiet" aria-label="Ajustes"><Settings size={22} /></a></span></div><Meter v={(100 * t.min) / goal} label="Meta de minutos" />
     <div className="toys">{steps.map((x, i) => <a key={x.id} href={x.href} className={`toy t${i % 6} enter`} style={{ animationDelay: `${i * 50}ms`, outline: x === todo ? '3px solid var(--go)' : undefined }}><span className="e" aria-hidden="true">{x.e}</span><h3>{x.name}</h3><span className="small">{x.sub}</span>{x.done && <span className="tick popin" aria-label="Hecho"><Check size={17} strokeWidth={3.5} /></span>}</a>)}{weekly && <a href="#/examenes" className="toy t3"><span className="e" aria-hidden="true">🏅</span><h3>Examen semanal</h3><span className="small">20 minutos</span></a>}</div></section>
-    <details className="card"><summary>¿Hasta dónde llego en {s.settings.months} meses?</summary><p style={{ marginTop: '0.6rem' }}>Con {goal} minutos al día sumas unas {f.hours} horas. Según las horas orientativas de Cambridge, eso te deja {f.reached ? <>con <strong>{f.reached}</strong> completo{f.next ? <> y avanzando en {f.next}</> : null}</> : 'avanzando en A1'}. Es una estimación. <a href="#/ajustes">Cambiar mi ritmo</a></p></details>
+    <Goal />
   </div>
 }

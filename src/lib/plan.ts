@@ -10,3 +10,5 @@ export function forecast(from: Level, minutes: number, months: number) {
   return { hours, total, reached, next }
 }
 export const minutesFor = (from: Level, target: Level, months: number) => Math.max(0, Math.ceil(((HOURS[target] - baseHours(from)) * 60) / (30.4 * months) / 5) * 5)
+/** Meses que faltan para completar un nivel, descontando lo ya estudiado. */
+export const monthsTo = (from: Level, target: Level, minutes: number, studied = 0) => Math.max(0, Math.ceil((HOURS[target] - baseHours(from) - studied) / ((minutes / 60) * 30.4)))

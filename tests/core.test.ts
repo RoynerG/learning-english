@@ -3,8 +3,8 @@ import { DECKS, DIALOGUES, READINGS, UNITS, hasWord, lookup } from '../src/lib/c
 import { gap, lesson, levelExam, placementBlock, raceItems, skillExam, songGaps, weeklyExam } from '../src/lib/exercises'
 import { checkText, scoreSpeech } from '../src/lib/grade'
 import { TENSES, gymItem, gymSet } from '../src/lib/gym'
-import { forecast } from '../src/lib/plan'
-import { bestStreak, empty, merge, rescueStatus, streak, type State } from '../src/lib/state'
+import { forecast, monthsTo } from '../src/lib/plan'
+import { PACE_AT, setPace, bestStreak, empty, merge, rescueStatus, streak, type State } from '../src/lib/state'
 import { LEVELS, SKILLS, type Exercise } from '../src/lib/types'
 import { localIssues, rubric } from '../src/lib/writing'
 
@@ -64,5 +64,7 @@ describe('progreso', () => {
     one.attempts.push({ ...a, id: '1', kind: 'rescue' }); expect(rescueStatus(one, true, now)!.complete).toBe(true); one.done['rescue-2026-03-09'] = 1; expect(rescueStatus(one, true, now)).toBeNull(); expect(streak(one, now)).toBe(3); expect(bestStreak(one)).toBe(3)
     const two = mk('2026-03-07'); two.attempts.push({ ...a, id: '1', kind: 'rescue' }); expect(rescueStatus(two, true, now)).toMatchObject({ needLesson: true, complete: false }); two.attempts.push({ ...a, id: '2', kind: 'lesson' }); expect(rescueStatus(two, true, now)!.complete).toBe(true)
   })
+  it('el ritmo de 45 pisa lo anterior, no lo posterior ni a quien empieza', () => { const s = empty(); expect(setPace(s)).toBe(s); s.settings = { ...s.settings, minutes: 30, at: PACE_AT - 5 }; expect(setPace(s).settings.minutes).toBe(45); s.settings.at = PACE_AT + 5; expect(setPace(s).settings.minutes).toBe(30) })
+  it('meses hasta cada nivel', () => { expect(monthsTo('A1', 'B2', 45)).toBe(27); expect(monthsTo('A1', 'B2', 90)).toBe(14); expect(monthsTo('A1', 'A1', 45, 500)).toBe(0) })
   it('pronóstico', () => { const f = forecast('A1', 90, 8); expect(f.hours).toBe(365); expect(f.reached).toBe('A2'); expect(forecast('A1', 180, 8).reached).toBe('B2') })
 })

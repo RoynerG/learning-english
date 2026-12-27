@@ -19,7 +19,7 @@ export interface State {
 
 export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 export const empty = (): State => ({
-  v: 1, settings: { at: 0, name: '', minutes: 90, months: 8, start: today(), level: null, accent: 'en-US', voice: '', rate: 0.95, theme: 'auto', newPerDay: 15, sound: true },
+  v: 1, settings: { at: 0, name: '', minutes: 45, months: 8, start: today(), level: null, accent: 'en-US', voice: '', rate: 0.95, theme: 'auto', newPerDay: 15, sound: true },
   units: {}, cards: {}, attempts: [], mistakes: {}, days: {}, done: {},
 })
 export const isState = (x: unknown): x is State => {
@@ -27,6 +27,10 @@ export const isState = (x: unknown): x is State => {
   const obj = (o: unknown) => !!o && typeof o === 'object' && !Array.isArray(o)
   return obj(s) && s.v === 1 && obj(s.settings) && obj(s.units) && obj(s.cards) && Array.isArray(s.attempts) && obj(s.mistakes) && obj(s.days) && obj(s.done)
 }
+
+/** Ritmo pedido el 27-12-2026: 45 minutos. Solo pisa ajustes anteriores; cualquier cambio posterior gana. */
+export const PACE_AT = Date.UTC(2026, 11, 27, 17, 13)
+export const setPace = (s: State): State => (s.settings.at > 0 && s.settings.at < PACE_AT ? { ...s, settings: { ...s.settings, minutes: 45, at: PACE_AT } } : s)
 
 const newest = <T extends { at: number }>(a: Record<string, T>, b: Record<string, T>) => {
   const out = { ...a }
