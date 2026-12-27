@@ -1,0 +1,63 @@
+import { Mic, Square } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { SOUNDS, TALKS } from '../content/extras'
+import { aiTalk, useSync, type AiTurn } from '../lib/api'
+import { UNITS } from '../lib/content'
+import { shuffle } from '../lib/exercises'
+import { tokens } from '../lib/grade'
+import { canRecognize, canRecord, listen, recorder, speak } from '../lib/speech'
+import { addTally, currentLevel, markDone, useStore } from '../lib/store'
+import { localIssues } from '../lib/writing'
+import { LEVELS, type Level } from '../lib/types'
+import { Badge, Head, Say, Tabs } from '../ui/bits'
+import { SpeakBox } from '../ui/Player'
+
+export function Speak({ id }: { id?: string }) {
+  const [tab, setTab] = useState<'sound' | 'shadow' | 'talk'>(id ? 'talk' : 'sound')
+  return <div className="stack"><Head back="#/practicar" title="Hablar" sub="La nota mide qué palabras se entendieron. Para afinar un sonido, compárate con el modelo." /><Tabs value={tab} set={setTab} items={[['sound', 'Sonidos'], ['shadow', 'Imitar frases'], ['talk', 'Conversación']]} />{tab === 'sound' ? <Sounds /> : tab === 'shadow' ? <Shadow /> : <Talks id={id} />}</div>
+}
+function Sounds() {
+  const s = useStore(), [i, setI] = useState<number | null>(null), [quiz, setQuiz] = useState<{ say: string; opts: string[] } | null>(null), [msg, setMsg] = useState(''), [n, setN] = useState(0)
+  if (i === null) return <div className="grid">{SOUNDS.map((x, k) => <button key={x.id} className="card tile" onClick={() => setI(k)}><strong style={{ fontSize: '1.25rem' }}>{x.ipa}</strong><h3>{x.name}</h3>{s.done['snd-' + x.id] && <span className="small soft">Practicado ✓</span>}</button>)}</div>
+  const x = SOUNDS[i], ask = () => { const p = x.pairs[Math.floor(Math.random() * x.pairs.length)], w = p[Math.random() < 0.5 ? 0 : 1]; setMsg(''); setQuiz({ say: w, opts: [...p] }); void speak(w) }
+  return <div className="stack"><button className="btn quiet" style={{ justifySelf: 'start' }} onClick={() => { setI(null); setQuiz(null); setMsg('') }}>← Todos los sonidos</button><section className="card stack"><h2>{x.ipa} {x.name}</h2><p>{x.tip}</p><ul className="list">{x.pairs.map(([a, b]) => <li key={a} className="row"><Say text={a} label={a} /><Say text={b} label={b} /></li>)}</ul></section>
+    <section className="card stack"><h2>¿Cuál oyes?</h2><div className="row"><button className="btn go" onClick={ask}>{quiz ? 'Otra palabra' : 'Empezar'}</button>{quiz && <Say text={quiz.say} />}</div>{quiz && <div className="two" lang="en">{quiz.opts.map((o) => <button key={o} className="opt" disabled={!!msg} onClick={() => { const ok = o === quiz.say; addTally('listening', ok ? 1 : 0, 1, ok ? 2 : 0); setMsg(ok ? 'Correcto' : `Era «${quiz.say}»`) }}>{o}</button>)}</div>}{msg && <p role="status">{msg}</p>}</section>
+    <section className="card stack"><h2>Dilo tú</h2><SpeakBox key={x.id + n} target={x.phrases[n % x.phrases.length]} onResult={(r) => { if (r) { addTally('speaking', r.score >= 70 ? 1 : 0, 1, 3); markDone('snd-' + x.id) } setN(n + 1) }} /><Compare /></section></div>
+}
+/** Grabadora: escucha tu propia voz junto al modelo. */
+function Compare() {
+  const [url, setUrl] = useState(''), [rec, setRec] = useState<Awaited<ReturnType<typeof recorder>> | null>(null), [err, setErr] = useState(''), live = useRef(rec); live.current = rec
+  useEffect(() => () => { void live.current?.stop() }, []); useEffect(() => () => { if (url) URL.revokeObjectURL(url) }, [url])
+  if (!canRecord()) return null
+  return <div className="stack tight"><div className="row"><button className={`btn ${rec ? 'live' : ''}`} onClick={async () => { setErr(''); if (rec) { setUrl(await rec.stop()); setRec(null) } else try { setRec(await recorder()) } catch { setErr('No hay permiso para usar el micrófono.') } }}>{rec ? <><Square size={18} />Parar grabación</> : <><Mic size={18} />Grabarme para comparar</>}</button>{url && <audio controls src={url} />}</div>{err && <p className="note no">{err}</p>}</div>
+}
+function Shadow() {
+  const s = useStore(), [level, setLevel] = useState<Level>(currentLevel(s)), [list, setList] = useState(() => shuffle(UNITS.filter((u) => u.level === currentLevel(s)).flatMap((u) => u.sentences))), [n, setN] = useState(0), x = list[n % list.length]
+  return <div className="stack"><Tabs value={level} set={(l) => { setLevel(l); setN(0); setList(shuffle(UNITS.filter((u) => u.level === l).flatMap((u) => u.sentences))) }} items={LEVELS.map((l) => [l, l])} /><section className="card stack"><p className="soft">Escucha, y repite imitando el ritmo y la entonación.</p><SpeakBox key={x.en} target={x.en} sub={x.es} onResult={(r) => { if (r) addTally('speaking', r.score >= 70 ? 1 : 0, 1, 3); setN(n + 1) }} /><Compare key={'c' + n} /></section></div>
+}
+function Talks({ id }: { id?: string }) {
+  const s = useStore(), [open, setOpen] = useState(id), t = TALKS.find((x) => x.id === open)
+  if (t) return <Talk key={t.id} t={t} back={() => setOpen(undefined)} />
+  return <div className="grid">{TALKS.map((x) => <button key={x.id} className="card tile" onClick={() => setOpen(x.id)}><span className="row between"><Badge l={x.level} />{s.done[x.id] && <span className="small soft">Hecho ✓</span>}</span><h3 lang="en">{x.title}</h3></button>)}</div>
+}
+type Turn = { role: 'user' | 'assistant'; content: string; fix?: AiTurn; notes?: string[] }
+const FOLLOW = ['Interesting. Can you give me an example?', 'Why do you think that is?', 'What happened next?', 'And how did you feel about it?', 'What would you do differently?', 'Can you explain that in more detail?']
+function Talk({ t, back }: { t: (typeof TALKS)[number]; back: () => void }) {
+  const ai = useSync().ai, [turns, setTurns] = useState<Turn[]>([{ role: 'assistant', content: t.prompt }]), [live, setLive] = useState(false), [part, setPart] = useState(''), [txt, setTxt] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false), h = useRef<{ stop: () => void } | null>(null), alive = useRef(true)
+  useEffect(() => { alive.current = true; void speak(t.prompt); return () => { alive.current = false; h.current?.stop() } }, [t.prompt])
+  const mine = turns.filter((x) => x.role === 'user'), nWords = mine.reduce((n, x) => n + tokens(x.content).length, 0)
+  const send = async (content: string) => {
+    if (!content.trim() || busy) return
+    const notes = localIssues(content).filter((x) => x.fix !== 'I').map((x) => x.msg), hist: Turn[] = [...turns, { role: 'user', content, notes }]
+    setTurns(hist); setTxt(''); setErr(''); addTally('speaking', notes.length ? 0 : 1, 1, 5); if (mine.length + 1 >= 3) markDone(t.id)
+    let reply = FOLLOW[mine.length % FOLLOW.length]
+    if (ai) { setBusy(true); try { const r = await aiTalk(`${t.title}. Tu primera frase, ya dicha, fue: "${t.prompt}"`, t.level, hist.slice(1).slice(-21).map(({ role, content }) => ({ role, content }))); if (!alive.current) return; hist[hist.length - 1].fix = r; reply = r.reply } catch (e) { if (!alive.current) return; setErr((e as Error).message + ' Seguimos con preguntas guiadas.') } setBusy(false) }
+    setTurns([...hist, { role: 'assistant', content: reply }]); void speak(reply)
+  }
+  const talk = async () => { setErr(''); setPart(''); setLive(true); const l = listen(setPart, true); h.current = l; try { const r = await l.result; if (alive.current) { setLive(false); await send(r[0]) } } catch (e) { setErr((e as Error).message) } setLive(false) }
+  return <div className="stack"><button className="btn quiet" style={{ justifySelf: 'start' }} onClick={back}>← Todas las conversaciones</button><div className="row"><Badge l={t.level} /><h2 lang="en">{t.title}</h2></div><p className="soft">{ai ? 'Conversación con IA: responde a lo que dices y corrige cada turno.' : 'Conversación guiada: preguntas fijas y avisos de errores frecuentes. Con la IA activada, las respuestas se adaptan a ti.'}</p>
+    <div className="card stack" aria-live="polite">{turns.map((x, i) => <div key={i} className="stack tight"><div className={`bubble ${x.role === 'user' ? 'me' : ''}`} lang="en">{x.content}</div>{x.fix?.correction && <p className="small">Mejor: <strong lang="en">{x.fix.correction}</strong> <span className="soft">{x.fix.tip}</span></p>}{!x.fix && x.notes?.map((n, k) => <p key={k} className="small soft">{n}</p>)}</div>)}{live && <div className="bubble me" lang="en">{part || '…'}</div>}{busy && <p className="soft">Pensando…</p>}</div>
+    <p className="soft small">Ideas: <span lang="en">{t.hints.join('  ')}</span></p>{err && <p className="note no" role="alert">{err}</p>}
+    <div className="row">{canRecognize() && <button className={`btn big ${live ? 'live' : 'go'}`} disabled={busy} onClick={() => (live ? h.current?.stop() : talk())}>{live ? <><Square size={18} />Terminé</> : <><Mic />Responder</>}</button>}<form className="row grow" onSubmit={(e) => { e.preventDefault(); void send(txt) }}><input className="field grow" lang="en" aria-label="Escribir respuesta" placeholder="O escribe tu respuesta" value={txt} onChange={(e) => setTxt(e.target.value)} /><button className="btn" disabled={!txt.trim() || busy}>Enviar</button></form></div>
+    {mine.length > 0 && <p className="soft num">{mine.length} respuesta{mine.length > 1 ? 's' : ''} • {nWords} palabras{mine.length >= 3 ? ' • conversación completada' : ' • completa 3 para terminar'}</p>}</div>
+}

@@ -1,0 +1,28 @@
+import { BookOpen, Clapperboard, Ear, Flag, GraduationCap, Layers, Mic, Music, PenLine, RotateCcw } from 'lucide-react'
+import { CHANNELS, SERIES } from '../content/extras'
+import { words } from '../lib/content'
+import { addCards, dueCards, markDone, useStore } from '../lib/store'
+import { Badge, Head, Say } from '../ui/bits'
+import { Cards } from './Cards'
+import { Race } from './Race'
+import { ReadHub } from './Read'
+import { Listen } from './Listen'
+import { Speak } from './Speak'
+import { Write } from './Write'
+import { Songs } from './Songs'
+import { Mistakes } from './Mistakes'
+
+export function Practice({ section, arg }: { section?: string; arg?: string }) {
+  const s = useStore(), d = dueCards(s), open = Object.values(s.mistakes).filter((m) => !m.fixed).length
+  switch (section) { case 'tarjetas': return <Cards />; case 'carrera': return <Race />; case 'leer': return <ReadHub />; case 'escuchar': return <Listen id={arg} />; case 'hablar': return <Speak id={arg} />; case 'escribir': return <Write id={arg} />; case 'canciones': return <Songs />; case 'series': return <Series />; case 'errores': return <Mistakes />; case 'canales': return <Channels /> }
+  const T = [['tarjetas', 'Tarjetas', `${d.due.length + d.fresh.length} por repasar hoy`, Layers], ['carrera', 'Carrera', 'Preguntas contrarreloj con puntos', Flag], ['hablar', 'Hablar', 'Sonidos, frases y conversación', Mic], ['escuchar', 'Escuchar', 'Diálogos y dictados', Ear], ['leer', 'Leer', 'Lecturas y artículos de tecnología, datos e IA', BookOpen], ['escribir', 'Escribir', 'Textos con corrección y nota', PenLine], ['canciones', 'Canciones', 'Completa la letra', Music], ['series', 'Series', 'Qué ver según tu nivel', Clapperboard], ['errores', 'Mis errores', open ? `${open} por corregir` : 'Nada pendiente', RotateCcw], ['canales', 'Profes y canales', 'Explicaciones en video', GraduationCap]] as const
+  return <div className="stack" style={{ gap: '1.5rem' }}><Head title="Practicar" /><div className="grid">{T.map(([k, n, t, I]) => <a key={k} href={'#/practicar/' + k} className="card tile"><I size={26} /><h2>{n}</h2><span className="soft">{t}</span></a>)}</div></div>
+}
+function Series() {
+  const s = useStore()
+  return <div className="stack"><Head back="#/practicar" title="Series" sub="Elige una de tu nivel y repite el mismo episodio tres veces." />
+    <ol className="card stack tight"><li><strong>1.</strong> Con subtítulos en español, para conocer la historia.</li><li><strong>2.</strong> Con subtítulos en inglés, guardando palabras.</li><li><strong>3.</strong> Sin subtítulos. Elige una escena de un minuto e imítala en voz alta.</li></ol>
+    <div className="grid">{SERIES.map((x) => { const ws = words(x.vocab, 'series'); return <article key={x.title} className="card stack tight"><div className="row"><Badge l={x.level} /><span className="soft small">{x.accent} • {x.topic}</span></div><h2>{x.title}</h2><p>{x.why}</p><ul className="small stack tight">{ws.map((w) => <li key={w.en}><b lang="en">{w.en}</b>: {w.es}</li>)}</ul>
+      <div className="row"><button className="btn" disabled={ws.every((w) => s.cards[w.en.toLowerCase()] && !s.cards[w.en.toLowerCase()].del)} onClick={() => addCards(ws)}>Guardar palabras</button><a className="btn" target="_blank" rel="noreferrer" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(x.title + ' scene english subtitles')}`}>Ver escenas</a><button className="btn quiet" onClick={() => markDone('serie-' + x.title)}>{s.done['serie-' + x.title] ? 'Vista ✓' : 'Marcar como vista'}</button></div></article> })}</div></div>
+}
+const Channels = () => <div className="stack"><Head back="#/practicar" title="Profes y canales" sub="Se abren fuera de la app." /><ul className="card list">{CHANNELS.map((c) => <li key={c.name}><a href={c.url} target="_blank" rel="noreferrer"><b>{c.name}</b></a><br /><span className="soft">{c.for}</span></li>)}</ul><p className="soft">¿Cómo suena una palabra? <Say text="pronunciation" label="Prueba con «pronunciation»" /></p></div>
