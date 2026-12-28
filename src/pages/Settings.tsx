@@ -5,7 +5,6 @@ import { isState, today, type Settings } from '../lib/state'
 import { speak, voices } from '../lib/speech'
 import { absorb, getState, update, useStore } from '../lib/store'
 import { LEVELS, type Level } from '../lib/types'
-import { AccountCard, ShareCard } from '../ui/Account'
 import { Head } from '../ui/bits'
 
 export function SettingsPage() {
@@ -14,7 +13,7 @@ export function SettingsPage() {
   const put = (p: Partial<Settings>) => update((x) => { x.settings = { ...x.settings, ...p, at: Date.now() } })
   const f = forecast(s.level!, s.minutes, s.months)
   return <div className="stack" style={{ gap: '1.5rem', maxWidth: '42rem' }}><Head title="Ajustes" />
-    <AccountCard /><ShareCard />
+    <a href="#/cuenta" className="card row between" style={{ textDecoration: 'none' }}><b>Mi cuenta, cerrar sesión y compartir</b><span aria-hidden="true">→</span></a>
     <section className="card stack"><h2>Tu ritmo</h2><label>Minutos al día: {s.minutes}<input type="range" min={15} max={300} step={15} value={s.minutes} onChange={(e) => put({ minutes: +e.target.value })} /></label><label>Meses<select className="field" value={s.months} onChange={(e) => put({ months: +e.target.value })}>{[3, 6, 7, 8, 12, 18, 24].map((m) => <option key={m}>{m}</option>)}</select></label>
       <label>Nivel de partida<select className="field" value={s.level!} onChange={(e) => put({ level: e.target.value as Level })}>{LEVELS.map((l) => <option key={l}>{l}</option>)}</select></label>
       <p>Sumarás unas {f.hours} horas{f.reached ? <>: {f.reached} completo</> : null}. Para completar en {s.months} meses: B1 pide {minutesFor(s.level!, 'B1', s.months)} min al día, B2 pide {minutesFor(s.level!, 'B2', s.months)} y C1 pide {minutesFor(s.level!, 'C1', s.months)}.</p>

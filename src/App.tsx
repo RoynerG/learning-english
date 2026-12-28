@@ -10,6 +10,7 @@ import { Progress } from './pages/Progress'
 import { RoutePage, UnitPage } from './pages/RoutePage'
 import { SettingsPage } from './pages/Settings'
 import { Today } from './pages/Today'
+import { AccountChip, AccountPage } from './ui/Account'
 import { Toto } from './ui/Toto'
 import { Welcome } from './pages/Welcome'
 
@@ -36,9 +37,9 @@ export function App() {
   return <div className="shell">
     <nav className="side" aria-label="Principal"><a href="#/" className="brand"><Toto size={46} />Andén</a>
       {NAV.map(([k, n, I]) => <a key={k} href={'#/' + k} className="nav" aria-current={tab === k ? 'page' : undefined}><I size={22} />{n}</a>)}
-      <div className="foot"><a href="#/ajustes" className="nav" aria-current={p === 'ajustes' ? 'page' : undefined}><Cog size={22} />Ajustes</a></div></nav>
-    <main>{didSaveFail() && <p className="note no" role="alert">Este navegador no deja guardar tu progreso. Exporta una copia en Ajustes.</p>}
-      <Safe key={path.join('/')}>{p === 'ruta' ? <RoutePage /> : p === 'unidad' ? <UnitPage id={a} /> : p === 'practicar' ? <Practice section={a} arg={b} /> : p === 'lectura' ? <ReadingPage id={a} /> : p === 'examenes' ? <Exams /> : p === 'progreso' ? <Progress /> : p === 'ajustes' ? <SettingsPage /> : <Today />}</Safe></main>
+      <div className="foot"><a href="#/ajustes" className="nav" aria-current={p === 'ajustes' ? 'page' : undefined}><Cog size={22} />Ajustes</a><AccountChip current={p === 'cuenta'} /></div></nav>
+    <main><div className="topbar"><a href="#/" className="brand"><Toto size={40} />Andén</a><AccountChip /></div>{didSaveFail() && <p className="note no" role="alert">Este navegador no deja guardar tu progreso. Exporta una copia en Ajustes.</p>}
+      <Safe key={path.join('/')}>{p === 'ruta' ? <RoutePage /> : p === 'unidad' ? <UnitPage id={a} /> : p === 'practicar' ? <Practice section={a} arg={b} /> : p === 'lectura' ? <ReadingPage id={a} /> : p === 'examenes' ? <Exams /> : p === 'progreso' ? <Progress /> : p === 'ajustes' ? <SettingsPage /> : p === 'cuenta' ? <AccountPage /> : <Today />}</Safe></main>
   </div>
 }
 class Safe extends Component<{ children: ReactNode }, { e: Error | null }> {

@@ -1,9 +1,17 @@
+import { LogIn } from 'lucide-react'
 import { useState } from 'react'
 import { enter, enterOwner, leave, removeAccount, resetPassword, sync, useSync } from '../lib/api'
 import { useStore } from '../lib/store'
 
 const go = async (set: (s: string) => void, busy: (b: boolean) => void, f: () => Promise<unknown>) => { set(''); busy(true); try { await f() } catch (e) { set((e as Error).message) } busy(false) }
 
+/** Acceso siempre visible: nombre de la cuenta o botón para iniciar sesión. */
+export function AccountChip({ current }: { current?: boolean }) {
+  const { me, kind } = useSync()
+  if (!me) return <a href="#/cuenta" className="btn go chip-me" aria-current={current ? 'page' : undefined}><LogIn size={19} />Iniciar sesión</a>
+  return <a href="#/cuenta" className="me" aria-current={current ? 'page' : undefined} aria-label={`Mi cuenta: ${me.name}`}><span className="avatar" aria-hidden="true">{me.name[0].toUpperCase()}</span><span className="me-name"><b>{me.name}</b><small>{kind === 'error' ? 'Sin sincronizar' : 'Mi cuenta'}</small></span></a>
+}
+export const AccountPage = () => <div className="stack" style={{ gap: '1.5rem', maxWidth: '42rem' }}><h1>Mi cuenta</h1><AccountCard /><ShareCard /></div>
 /** Entrar o crear cuenta. */
 export function AccountForm({ start = 'register' }: { start?: 'login' | 'register' }) {
   const [mode, setMode] = useState<'login' | 'register' | 'owner'>(start), [name, setName] = useState(''), [pw, setPw] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false), has = Object.keys(useStore().units).length > 0
