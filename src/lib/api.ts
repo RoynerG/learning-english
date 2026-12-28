@@ -13,8 +13,11 @@ function readMe(): Me | null {
 let me = readMe()
 if (me && !localStorage.getItem(TAG)) localStorage.setItem(TAG, me.id)
 let epoch = 0
-export type SyncStatus = { kind: 'off' | 'idle' | 'busy' | 'ok' | 'error'; msg?: string; at?: number; ai: boolean; me: Me | null }
-let status: SyncStatus = { kind: me ? 'idle' : 'off', ai: false, me }
+/** Error del servidor con su código; sin código, no hubo conexión. */
+export class ApiError extends Error { constructor(msg: string, public status = 0) { super(msg) } }
+const GUEST = 'anden.guest'
+export type SyncStatus = { guest: boolean; kind: 'off' | 'idle' | 'busy' | 'ok' | 'error'; msg?: string; at?: number; ai: boolean; me: Me | null }
+let status: SyncStatus = { kind: me ? 'idle' : 'off', ai: false, me, guest: sessionStorage.getItem(GUEST) === '1' }
 const subs = new Set<() => void>()
 const set = (s: Partial<SyncStatus>) => { status = { ...status, ...s }; subs.forEach((f) => f()) }
 export const useSync = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f) } }, () => status)
@@ -23,10 +26,10 @@ window.addEventListener('storage', (e) => { if (e.key === TAG) location.reload()
 
 async function call<T>(path: string, body: unknown, who: Me | null = me): Promise<T> {
   let r: Response
-  try { r = await fetch('/api/' + path, { method: 'POST', headers: { 'content-type': 'application/json', ...(who?.session ? { 'x-session': who.session } : who?.key ? { 'x-app-key': encodeURIComponent(who.key) } : {}) }, body: JSON.stringify(body) }) } catch { throw new Error('Sin conexión. Tu progreso sigue guardado en este dispositivo.') }
+  try { r = await fetch('/api/' + path, { method: 'POST', headers: { 'content-type': 'application/json', ...(who?.session ? { 'x-session': who.session } : who?.key ? { 'x-app-key': encodeURIComponent(who.key) } : {}) }, body: JSON.stringify(body) }) } catch { throw new ApiError('No hay conexión con el servidor. Tu progreso sigue guardado en este dispositivo.') }
   const isJson = r.headers.get('content-type')?.includes('json')
-  if (!r.ok) throw new Error((isJson && (await r.json()).error) || (r.status === 404 ? 'El servidor no está disponible en esta copia de la app.' : `El servidor respondió con un error (${r.status}).`))
-  if (!isJson) throw new Error('El servidor no está disponible en esta copia de la app.')
+  if (!r.ok) throw new ApiError((isJson && (await r.json()).error) || (r.status === 404 ? 'El servidor no está disponible en esta copia de la app.' : `El servidor respondió con un error (${r.status}).`), isJson ? r.status : 0)
+  if (!isJson) throw new ApiError('El servidor no está disponible en esta copia de la app.')
   return r.json()
 }
 
@@ -43,10 +46,16 @@ export async function sync(): Promise<boolean> {
     if (mine !== epoch) return false
     if (!isState(r.state)) throw new Error('El servidor devolvió datos que no se pueden leer.')
     absorb(r.state); ok = true; set({ kind: 'ok', msg: undefined, at: Date.now(), ai: r.ai })
-  } catch (e) { if (mine === epoch) set({ kind: 'error', msg: (e as Error).message }) }
+  } catch (e) { if (mine === epoch) { if (e instanceof ApiError && e.status === 401) expire(e.message); else set({ kind: 'error', msg: (e as Error).message }) } }
   if (again && mine === epoch) { again = false; void sync() }
   return ok
 }
+/** La sesión caducó: se vuelve al inicio de sesión sin borrar lo que aún no se haya sincronizado. */
+function expire(msg: string) { epoch++; again = false; me = null; localStorage.removeItem(PASS_KEY); localStorage.removeItem(SES_KEY); set({ kind: 'off', msg, ai: false, me: null }) }
+/** Hay progreso en el dispositivo; `anon` indica que nunca tuvo cuenta. */
+export const hasLocal = (anon = false) => Object.keys(getState().units).length > 0 && (!anon || !localStorage.getItem(TAG))
+/** Salida de emergencia si el servidor no responde. Dura hasta cerrar la pestaña. */
+export function enterGuest() { sessionStorage.setItem(GUEST, '1'); set({ guest: true, msg: undefined }) }
 function become(next: Me | null) {
   epoch++; again = false; me = next
   localStorage.removeItem(PASS_KEY); localStorage.removeItem(SES_KEY)
@@ -55,7 +64,8 @@ function become(next: Me | null) {
   const tag = localStorage.getItem(TAG)
   if (next ? tag && tag !== next.id : tag) wipe()
   if (next) localStorage.setItem(TAG, next.id); else localStorage.removeItem(TAG)
-  set({ kind: next ? 'idle' : 'off', msg: undefined, at: undefined, ai: false, me: next })
+  sessionStorage.removeItem(GUEST)
+  set({ kind: next ? 'idle' : 'off', msg: undefined, at: undefined, ai: false, me: next, guest: false })
 }
 function wipe() { reset(); for (const k of Object.keys(localStorage)) if (k.startsWith('anden.draft.')) localStorage.removeItem(k) }
 export async function enter(action: 'login' | 'register', name: string, password: string) { const r = await call<{ id: string; name: string; session: string }>('account', { action, name, password }); become(r); await sync() }

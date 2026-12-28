@@ -1,9 +1,10 @@
 import { ClipboardCheck, Dumbbell, Gauge, House, Route as RouteIcon, Settings as Cog } from 'lucide-react'
 import { Component, useEffect, useState, type ReactNode } from 'react'
-import { didSaveFail } from './lib/api'
+import { didSaveFail, useSync } from './lib/api'
 import { stopSpeaking } from './lib/speech'
 import { addMinute, getState, useStore } from './lib/store'
 import { Exams } from './pages/Exams'
+import { Login } from './pages/Login'
 import { Practice } from './pages/Practice'
 import { ReadingPage } from './pages/Read'
 import { Progress } from './pages/Progress'
@@ -18,7 +19,7 @@ const NAV = [['', 'Hoy', House], ['ruta', 'Ruta', RouteIcon], ['practicar', 'Pra
 const read = () => location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent)
 
 export function App() {
-  const s = useStore(), [path, setPath] = useState(read)
+  const s = useStore(), sy = useSync(), [path, setPath] = useState(read)
   useEffect(() => { const f = () => { stopSpeaking(); setPath(read()); scrollTo(0, 0) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
   useEffect(() => {
     const m = matchMedia('(prefers-color-scheme: dark)'), f = () => { const t = s.settings.theme; document.documentElement.dataset.theme = t === 'auto' ? (m.matches ? 'dark' : 'light') : t }
@@ -32,6 +33,8 @@ export function App() {
     return () => { clearInterval(t); evs.forEach((e) => removeEventListener(e, touch, { capture: true })) }
   }, [])
   const [p = '', a, b] = path
+  if (!sy.me && !sy.guest) return <Safe><Login /></Safe>
+  if (!s.settings.level && sy.me && (sy.kind === 'busy' || sy.kind === 'idle')) return <main className="player" style={{ justifyItems: 'center', textAlign: 'center', paddingTop: '20vh' }}><Toto size={150} smoke /><p role="status">Cargando tu progreso…</p></main>
   if (!s.settings.level) return <main className="player" style={{ maxWidth: '46rem' }}><Safe><Welcome /></Safe></main>
   const tab = { unidad: 'ruta', lectura: 'practicar' }[p] ?? p
   return <div className="shell">

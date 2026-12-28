@@ -16,7 +16,7 @@ App personal para aprender inglés desde cero (A1) hasta C2, pensada para hispan
 
 ## Cuentas
 
-Cada persona crea su usuario y contraseña desde **Iniciar sesión**, visible en todas las pantallas, y solo ve su progreso. No se pide correo. Se guardan en Netlify Blobs: la contraseña con scrypt y las sesiones como resumen SHA-256. La clave `APP_PASSWORD` es solo del dueño: no la compartas. Sirve para su propio progreso y para restablecer contraseñas olvidadas.
+La app empieza siempre por el inicio de sesión. Cada persona crea ahí su usuario y contraseña, y solo ve su progreso. No se pide correo. Se guardan en Netlify Blobs: la contraseña con scrypt y las sesiones como resumen SHA-256. La clave `APP_PASSWORD` es solo del dueño: no la compartas. Sirve para su propio progreso y para restablecer contraseñas olvidadas.
 
 Variables opcionales: `MAX_USERS` (300 por defecto) y `AI_FOR_ALL=1`, que abre la IA a todas las cuentas y gasta tus créditos.
 
