@@ -3,6 +3,7 @@ import { DIALOGUES, UNITS } from '../lib/content'
 import { dialogueEx, dictation, pick } from '../lib/exercises'
 import { speakDialogue, stopSpeaking } from '../lib/speech'
 import { addAttempt, currentLevel, levelOpen, markDone, useStore } from '../lib/store'
+import { useStudy } from '../lib/study'
 import type { Exercise, Level } from '../lib/types'
 import { Badge, Head, TapText, go } from '../ui/bits'
 import { LevelTabs, Locked, MoreLocked } from '../ui/Lock'
@@ -20,6 +21,7 @@ export function Listen({ id }: { id?: string }) {
 }
 function DialoguePage({ id }: { id: string }) {
   const d = DIALOGUES.find((x) => x.id === id)!, items = useMemo(() => dialogueEx(d), [d]), [line, setLine] = useState(-1), [text, setText] = useState(false), [q, setQ] = useState(false), [res, setRes] = useState<Result[] | null>(null)
+  useStudy(!res)
   if (res) return <Report results={res} title={d.title}><button className="btn go" onClick={() => go('/practicar/escuchar')}>Más diálogos</button><button className="btn" onClick={() => { setRes(null); setQ(false); setText(true) }}>Ver transcripción</button></Report>
   if (q) return <Player items={items} title={d.title} onExit={() => setQ(false)} onFinish={(rs) => { setRes(rs); markDone(d.id); addAttempt({ kind: 'listening', ref: d.id, title: d.title, score: percent(rs), sk: tally(rs) }) }} />
   return <div className="stack"><Head back="#/practicar/escuchar" title={d.title} sub={<><Badge l={d.level} /> Escúchalo dos veces antes de mirar el texto.</>} />

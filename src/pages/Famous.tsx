@@ -3,6 +3,7 @@ import type { Famous } from '../content/famous'
 import { words } from '../lib/content'
 import { fromMcq, shuffle } from '../lib/exercises'
 import { addAttempt, addCards, addTally, markDone, useStore } from '../lib/store'
+import { useStudy } from '../lib/study'
 import { Badge, Rich, Say } from '../ui/bits'
 import { confetti, sfx } from '../ui/fx'
 import { Player, percent, tally, type Result } from '../ui/Player'
@@ -12,6 +13,7 @@ export const Video = ({ yt, title }: { yt: string; title: string }) => <iframe t
 
 export function FamousSong({ f, back, lyrics }: { f: Famous; back: () => void; lyrics: () => void }) {
   const s = useStore(), ws = useMemo(() => words(f.vocab, 'canciones'), [f]), pool = useMemo(() => shuffle([...f.hear, ...f.trap]), [f]), [sel, setSel] = useState<string[]>([]), [checked, setChecked] = useState(false), [quiz, setQuiz] = useState(false), [res, setRes] = useState<Result[] | null>(null)
+  useStudy(!res)
   const items = useMemo(() => f.q.map((l) => { const p = l.split('|').map((x) => x.trim()); return fromMcq({ q: p[0], answer: p[1], options: p.slice(1, -1), why: p[p.length - 1] }, 'song-' + f.id, 'listening') }), [f])
   if (res) return <Report results={res} title={f.title}><button className="btn go" onClick={back}>Más canciones</button><button className="btn" onClick={() => { setRes(null); setQuiz(false) }}>Volver a la canción</button></Report>
   if (quiz) return <Player items={items} title={f.title} onExit={() => setQuiz(false)} onFinish={(rs) => { setRes(rs); markDone('song-' + f.id); addAttempt({ kind: 'song', ref: 'song-' + f.id, title: `Canción: ${f.title}`, score: percent(rs), sk: tally(rs) }) }} />

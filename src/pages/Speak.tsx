@@ -8,6 +8,7 @@ import { shuffle } from '../lib/exercises'
 import { tokens } from '../lib/grade'
 import { canRecognize, canRecord, listen, recorder, speak } from '../lib/speech'
 import { addTally, currentLevel, levelOpen, markDone, useStore } from '../lib/store'
+import { useStudy } from '../lib/study'
 import { localIssues } from '../lib/writing'
 import type { Level } from '../lib/types'
 import { Badge, Head, Say, Tabs } from '../ui/bits'
@@ -21,6 +22,7 @@ export function Speak({ id }: { id?: string }) {
 }
 function Sounds() {
   const s = useStore(), [i, setI] = useState<number | null>(null), [quiz, setQuiz] = useState<{ say: string; opts: string[] } | null>(null), [msg, setMsg] = useState(''), [n, setN] = useState(0)
+  useStudy(i !== null)
   if (i === null) return <div className="grid">{SOUNDS.map((x, k) => <button key={x.id} className="card tile" onClick={() => setI(k)}><strong style={{ fontSize: '1.25rem' }}>{x.ipa}</strong><h3>{x.name}</h3>{s.done['snd-' + x.id] && <span className="small soft">Practicado ✓</span>}</button>)}</div>
   const x = SOUNDS[i], ask = () => { const p = x.pairs[Math.floor(Math.random() * x.pairs.length)], w = p[Math.random() < 0.5 ? 0 : 1]; setMsg(''); setQuiz({ say: w, opts: [...p] }); void speak(w) }
   return <div className="stack"><button className="btn quiet" style={{ justifySelf: 'start' }} onClick={() => { setI(null); setQuiz(null); setMsg('') }}>← Todos los sonidos</button><section className="card stack"><h2>{x.ipa} {x.name}</h2><p>{x.tip}</p><ul className="list">{x.pairs.map(([a, b]) => <li key={a} className="row"><Say text={a} label={a} /><Say text={b} label={b} /></li>)}</ul></section>
@@ -28,10 +30,12 @@ function Sounds() {
     <section className="card stack"><h2>Dilo tú</h2><SpeakBox key={x.id + n} target={x.phrases[n % x.phrases.length]} onResult={(r) => { if (r) { addTally('speaking', r.score >= 70 ? 1 : 0, 1, 3); markDone('snd-' + x.id); markDone('pron') } setN(n + 1) }} /><Compare /></section></div>
 }
 function Rhythm() {
+  useStudy()
   return <div className="stack">{RHYTHM.map((r) => <section key={r.title} className="card stack tight"><h2>{r.title}</h2><p>{r.tip}</p><ul className="list">{r.lines.map(([t, h], i) => <li key={i} className="row"><Say text={t} /><Say text={t} slow /><span className="grow"><b lang="en">{t}</b><br /><span className="soft">{h}</span></span></li>)}</ul></section>)}
     <h2>¿Dónde va el acento?</h2>{STRESS.map((g) => <section key={g.rule} className="card stack tight"><h3>{g.rule}</h3><p>{g.tip}</p><ul className="list">{g.words.map(([w, h]) => <li key={w} className="row"><Say text={w} /><span className="grow"><b lang="en">{w}</b><br /><span className="soft">{h}</span></span></li>)}</ul></section>)}</div>
 }
 function Twist() {
+  useStudy()
   const s = useStore(), [i, setI] = useState(0), open = TWISTERS.filter((x) => levelOpen(s, x.level)), t = open[i % open.length]
   return <section className="card stack"><div className="row"><Badge l={t.level} /><span className="soft">{t.focus}</span></div><p className="soft">Primero despacio y claro. Luego cada vez más rápido.</p><SpeakBox key={i} target={t.text} onResult={(r) => { if (r) { addTally('speaking', r.score >= 70 ? 1 : 0, 1, 4); markDone('pron') } setI(i + 1) }} /><Compare key={'t' + i} /><MoreLocked items={TWISTERS} what="trabalenguas" /></section>
 }
@@ -43,6 +47,7 @@ function Compare() {
   return <div className="stack tight"><div className="row"><button className={`btn ${rec ? 'live' : ''}`} onClick={async () => { setErr(''); if (rec) { setUrl(await rec.stop()); setRec(null) } else try { setRec(await recorder()) } catch { setErr('No hay permiso para usar el micrófono.') } }}>{rec ? <><Square size={18} />Parar grabación</> : <><Mic size={18} />Grabarme para comparar</>}</button>{url && <audio controls src={url} />}</div>{err && <p className="note no">{err}</p>}</div>
 }
 function Shadow() {
+  useStudy()
   const s = useStore(), [level, setLevel] = useState<Level>(currentLevel(s)), [list, setList] = useState(() => shuffle(UNITS.filter((u) => u.level === currentLevel(s)).flatMap((u) => u.sentences))), [n, setN] = useState(0), x = list[n % list.length]
   return <div className="stack"><LevelTabs value={level} set={(l) => { setLevel(l); setN(0); setList(shuffle(UNITS.filter((u) => u.level === l).flatMap((u) => u.sentences))) }} /><section className="card stack"><p className="soft">Escucha, y repite imitando el ritmo y la entonación.</p><SpeakBox key={x.en} target={x.en} sub={x.es} onResult={(r) => { if (r) addTally('speaking', r.score >= 70 ? 1 : 0, 1, 3); setN(n + 1) }} /><Compare key={'c' + n} /></section></div>
 }
@@ -55,6 +60,7 @@ function Talks({ id }: { id?: string }) {
 type Turn = { role: 'user' | 'assistant'; content: string; fix?: AiTurn; notes?: string[] }
 const FOLLOW = ['Interesting. Can you give me an example?', 'Why do you think that is?', 'What happened next?', 'And how did you feel about it?', 'What would you do differently?', 'Can you explain that in more detail?']
 function Talk({ t, back }: { t: (typeof TALKS)[number]; back: () => void }) {
+  useStudy()
   const ai = useSync().ai, [turns, setTurns] = useState<Turn[]>([{ role: 'assistant', content: t.prompt }]), [live, setLive] = useState(false), [part, setPart] = useState(''), [txt, setTxt] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false), h = useRef<{ stop: () => void } | null>(null), alive = useRef(true)
   useEffect(() => { alive.current = true; void speak(t.prompt); return () => { alive.current = false; h.current?.stop() } }, [t.prompt])
   const mine = turns.filter((x) => x.role === 'user'), nWords = mine.reduce((n, x) => n + tokens(x.content).length, 0)

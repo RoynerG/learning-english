@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { DECKS } from '../lib/content'
 import { raceItems } from '../lib/exercises'
 import { addAttempt, addXp, currentLevel, levelOpen, openLevels, record, useStore } from '../lib/store'
+import { useStudy } from '../lib/study'
 import { Head, Meter } from '../ui/bits'
 import { confetti, sfx } from '../ui/fx'
 import { percent, tally, type Result } from '../ui/Player'
@@ -11,6 +12,7 @@ const SECS = 15
 export function Race() {
   const s = useStore(), [src, setSrc] = useState<string>(currentLevel(s)), [items, setItems] = useState<ReturnType<typeof raceItems>>([]), [i, setI] = useState(0), [pts, setPts] = useState(0), [combo, setCombo] = useState(0), [pick, setPick] = useState<string | null>(null), [left, setLeft] = useState(SECS), [end, setEnd] = useState(false), res = useRef<Result[]>([]), t0 = useRef(0)
   const mine = Object.values(s.cards).filter((c) => !c.del), best = Math.max(0, ...s.attempts.filter((a) => a.kind === 'race').map((a) => Number(a.note) || 0)), prev = useRef(0), ex = items[i], on = items.length > 0 && !end
+  useStudy(on)
   const choose = useCallback((o: string) => {
     if (pick !== null || !ex) return
     const ok = o === ex.answer, t = Math.min(SECS, (performance.now() - t0.current) / 1000), c = ok ? combo + 1 : 0

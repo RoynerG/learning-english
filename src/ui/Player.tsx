@@ -6,6 +6,7 @@ import { checkText, scoreSpeech, type SpeechResult } from '../lib/grade'
 import { canRecognize, listen, speak, speakDialogue, stopSpeaking } from '../lib/speech'
 import { coins } from '../lib/coins'
 import { getState, record } from '../lib/store'
+import { useStudy } from '../lib/study'
 import type { Exercise, Skill } from '../lib/types'
 import { Rich, Say } from './bits'
 import { confetti, sfx } from './fx'
@@ -23,6 +24,7 @@ export const percent = (rs: Result[]) => { const v = rs.filter((r) => r.ok !== n
 type Ans = { ok: boolean | null; given: string; note?: string }
 
 export function Player({ items, exam, minutes, title, onFinish, onExit }: { items: Exercise[]; exam?: boolean; minutes?: number; title: string; onFinish: (r: Result[]) => void; onExit: () => void }) {
+  useStudy()
   const [queue, setQueue] = useState(items), [i, setI] = useState(0), [ans, setAns] = useState<Ans | null>(null), [left, setLeft] = useState((minutes ?? 0) * 60)
   const combo = useRef(0), results = useRef<Result[]>([]), ended = useRef(false), ex = queue[i]
   const finish = useCallback(() => { if (ended.current) return; ended.current = true; stopSpeaking(); if (exam) for (const r of results.current) if (r.ok !== null) record(r.ex, r.ok, r.given); onFinish(results.current) }, [exam, onFinish])

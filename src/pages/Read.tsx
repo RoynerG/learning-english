@@ -4,6 +4,7 @@ import { article, news, roughLevel, type NewsItem } from '../lib/api'
 import { READINGS } from '../lib/content'
 import { readingEx } from '../lib/exercises'
 import { addAttempt, addCards, addTally, levelOpen, markDone, openLevels, useStore } from '../lib/store'
+import { useStudy } from '../lib/study'
 import { speak, stopSpeaking } from '../lib/speech'
 import { Badge, Head, Tabs, TapText, Translate, go } from '../ui/bits'
 import { Locked, MoreLocked } from '../ui/Lock'
@@ -12,6 +13,7 @@ import { Report } from '../ui/Report'
 
 export function ReadingPage({ id }: { id: string }) {
   const r = READINGS.find((x) => x.id === id), s = useStore(), [q, setQ] = useState(false), [res, setRes] = useState<Result[] | null>(null), items = useMemo(() => (r ? readingEx(r) : []), [r])
+  useStudy(!!r && levelOpen(s, r.level) && !res)
   if (!r) return <Head title="Esa lectura no existe" back="#/practicar/leer" />
   if (!levelOpen(s, r.level)) return <Locked level={r.level} back="#/practicar/leer" />
   if (res) return <Report results={res} title={r.title}><button className="btn go" onClick={() => go('/practicar/leer')}>Más lecturas</button><button className="btn" onClick={() => { setRes(null); setQ(false) }}>Volver al texto</button></Report>
@@ -35,6 +37,7 @@ function News() {
     {err ? <div className="note stack tight"><p>No se pudieron cargar los artículos. Necesitas conexión a internet.</p><div><button className="btn" onClick={() => setN(n + 1)}>Reintentar</button></div></div> : !list ? <p className="soft">Cargando…</p> : !list.length ? <p className="soft">No hay artículos esta semana. Prueba otro tema.</p> : <div className="grid">{list.map((a) => <button key={a.id} className="card tile" onClick={() => setOpen(a)}><h3 lang="en">{a.title}</h3><span className="soft small" lang="en">{a.desc}</span><span className="soft small">{a.author} • {a.mins} min</span></button>)}</div>}</>
 }
 function Article({ item, back }: { item: NewsItem; back: () => void }) {
+  useStudy()
   const [ps, setPs] = useState<string[] | null>(null), [err, setErr] = useState(false), [done, setDone] = useState(false), [sum, setSum] = useState('')
   useEffect(() => { article(item.id).then(setPs, () => setErr(true)); return stopSpeaking }, [item.id])
   return <div className="stack"><button className="btn quiet" style={{ justifySelf: 'start' }} onClick={back}>← Todos los artículos</button><h1 lang="en">{item.title}</h1><p className="soft">{item.author} • {item.date}{ps && <> • dificultad aproximada {roughLevel(ps.join(' '))}</>}</p>

@@ -64,8 +64,10 @@ export function merge(a: State, b: State): State {
   }
 }
 
+/** Hasta este día el reloj también contaba menús: los minutos sin ningún ejercicio no eran estudio. */
+const OLD_CLOCK = '2026-12-28'
 export function dayTotals(s: State, day: string) {
-  const parts = Object.values(s.days[day] ?? {})
+  const parts = Object.values(s.days[day] ?? {}).filter((p) => p.xp > 0 || day > OLD_CLOCK)
   return { xp: parts.reduce((n, p) => n + p.xp, 0), min: parts.reduce((n, p) => n + p.min, 0) }
 }
 const active = (s: State, d: string) => dayTotals(s, d).xp > 0

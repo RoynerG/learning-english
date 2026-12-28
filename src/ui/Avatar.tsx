@@ -150,11 +150,11 @@ const GLASSES: Record<string, ReactNode> = {
   estrellas: <g fill="#ffd23fdd" stroke="#f0a500" strokeWidth="2.500" strokeLinejoin="round"><polygon points={star(80, 88, 19)} /><polygon points={star(120, 88, 19)} /></g>,
 }
 const straps = (c: string) => <path d="M80 129L77 176M120 129L123 176" stroke={c} strokeWidth="7" strokeLinecap="round" />
+const STRAPS: Record<string, ReactNode> = { mochila: straps('#d96a22'), cohete: straps('#6b7396') }
 const NECK: Record<string, ReactNode> = {
   corbata: <g fill="#e0507a"><path d="M94 129H106L103 138H97Z" /><path d="M97 138H103L109 168L100 178L91 168Z" /><path d="M95 152L106 158M93 163L106 170" stroke="#ffd9e6" strokeWidth="2.500" /></g>,
   flores: <g>{[[76, 131, '#ff9ec4'], [80, 143, '#ffd23f'], [89, 152, '#ff8a73'], [100, 156, '#b98ae8'], [111, 152, '#ff9ec4'], [120, 143, '#ffd23f'], [124, 131, '#ff8a73']].map(([x, y, c]) => <g key={String(x)}>{[0, 72, 144, 216, 288].map((t) => <ellipse key={t} cx={x} cy={Number(y) - 4} rx="3.200" ry="4.500" fill={String(c)} transform={`rotate(${t} ${x} ${y})`} />)}<circle cx={x} cy={y} r="2.400" fill="#fff" /></g>)}</g>,
   banda: <g><path d="M72 131L84 127L137 178L138 190L128 192Z" fill="#ffd23f" /><path d="M75 130L132 189" stroke="#f0a500" strokeWidth="2" /><polygon points={star(104, 157, 9)} fill="#fff" /></g>,
-  mochila: straps('#d96a22'), cohete: straps('#6b7396'),
   bufanda: <g fill="#e0507a"><rect x="68" y="122" width="64" height="16" rx="8" /><path d="M110 132H126L130 168H114Z" /><path d="M114 160H129" stroke="#ffd9e6" strokeWidth="4" /></g>,
   pajarita: <g fill="#e0507a"><path d="M100 133L82 124V143Z" /><path d="M100 133L118 124V143Z" /><circle cx="100" cy="133.500" r="5" fill="#b0304c" /></g>,
   collar: <g>{[[80, 131], [87, 137], [95, 140], [105, 140], [113, 137], [120, 131]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="4" fill="#fff" stroke="#d9c7f2" />)}<path d="M100 154C93 149 95 143 100 146C105 143 107 149 100 154Z" fill="#6db8f5" /></g>,
@@ -200,15 +200,15 @@ const emoji = (slot: string, id: string) => ITEMS.find((i) => i.slot === slot &&
 
 /** `bust` recorta a cara y hombros, para fotos pequeñas; `feet` acerca a la mascota. */
 export function AvatarPic({ a, size = 160, bust, feet, move }: { a: Avatar; size?: number; bust?: boolean; feet?: boolean; move?: boolean }) {
-  const sleeve = SLEEVE[a.top] ?? a.color, long = LONG.has(a.top), hold = emoji('extra', a.extra), pet = emoji('pet', a.pet), hood = HOODS[a.top], hair = TALL.has(a.hair) && (COVER.has(a.hat) || hood) ? 'corto' : a.hair, legs = a.top === 'chandal' ? a.color : a.top === 'heroe' ? dark(a.color) : LEGS[a.top] ?? '#5a6aa8'
+  const sleeve = SLEEVE[a.top] ?? a.color, long = LONG.has(a.top), hold = emoji('hand', a.hand), pet = emoji('pet', a.pet), hood = HOODS[a.top], hair = TALL.has(a.hair) && (COVER.has(a.hat) || hood) ? 'corto' : a.hair, legs = a.top === 'chandal' ? a.color : a.top === 'heroe' ? dark(a.color) : LEGS[a.top] ?? '#5a6aa8'
   return <svg className={`avatar-pic ${move ? 'alive' : ''}`} viewBox={bust ? '28 -4 144 144' : feet ? '-10 132 98 98' : '0 -16 200 246'} width={size} height={bust || feet ? size : size * 1.23} aria-hidden="true">
     <g transform="translate(-10 -16) scale(1.1 1.07)">{BG[a.bg] ?? BG.cielo}</g>
     <ellipse cx="100" cy="221" rx="46" ry="6" fill="#0002" />
     <g className="body">
-      {EXTRA_BACK[a.extra]}{BEHIND[a.top]}<g fill={a.hairColor}>{HAIR_BACK[hair]}</g>
+      {EXTRA_BACK[a.back]}{BEHIND[a.top]}<g fill={a.hairColor}>{HAIR_BACK[hair]}</g>
       <g stroke={BARE.has(a.top) ? a.skin : legs} strokeWidth="17" strokeLinecap="round"><path d="M86 188V208" /><path d="M114 188V208" /></g><g fill={INK}><path d="M72 212H95V221H72Q68 214 72 212Z" /><path d="M105 212H128Q132 214 128 221H105Z" /></g>
       <g fill="none" strokeLinecap="round" strokeWidth="16"><path d="M72 140Q58 156 56 174" stroke={long ? sleeve : a.skin} /><path d="M128 140Q142 156 144 174" stroke={long ? sleeve : a.skin} />{!long && a.top !== 'basquet' && a.top !== 'princesa' && <><path d="M73 139L66 149" stroke={sleeve} strokeWidth="19" /><path d="M127 139L134 149" stroke={sleeve} strokeWidth="19" /></>}</g><circle cx="56" cy="179" r="8.500" fill={a.skin} /><circle cx="144" cy="179" r="8.500" fill={a.skin} />
-      <rect x="90" y="116" width="20" height="18" fill={dark(a.skin, 10)} />{(TOPS[a.top] ?? TOPS.camiseta)(a.color)}{NECK[a.extra]}
+      <rect x="90" y="116" width="20" height="18" fill={dark(a.skin, 10)} />{(TOPS[a.top] ?? TOPS.camiseta)(a.color)}{STRAPS[a.back]}{NECK[a.neck]}
       <circle cx="49" cy="88" r="9.500" fill={a.skin} /><circle cx="151" cy="88" r="9.500" fill={a.skin} /><ellipse cx="100" cy="81" rx="52" ry="48" fill={a.skin} />
       <g className="eyes">{EYE[a.eyes] ?? EYE.redondos}</g><ellipse cx="68" cy="102" rx="8" ry="5" fill="#ff8a9a" opacity=".5" /><ellipse cx="132" cy="102" rx="8" ry="5" fill="#ff8a9a" opacity=".5" /><path d="M91 104Q100 114 109 104" fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" />
       {hood ?? <g fill={a.hairColor}>{HAIR_FRONT[hair]}</g>}

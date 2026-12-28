@@ -2,7 +2,8 @@ import { ClipboardCheck, Dumbbell, Gauge, House, Route as RouteIcon, Settings as
 import { Component, useEffect, useState, type ReactNode } from 'react'
 import { didSaveFail, useSync } from './lib/api'
 import { stopSpeaking } from './lib/speech'
-import { addMinute, getState, useStore } from './lib/store'
+import { useStore } from './lib/store'
+import { startClock } from './lib/study'
 import { Exams } from './pages/Exams'
 import { Login } from './pages/Login'
 import { Practice } from './pages/Practice'
@@ -24,13 +25,7 @@ export function App() {
   const s = useStore(), sy = useSync(), [path, setPath] = useState(read)
   useEffect(() => { const f = () => { stopSpeaking(); setPath(read()); scrollTo(0, 0) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
   useTheme()
-  useEffect(() => {
-    // Suma minutos solo con la app visible y actividad (o audio) en el último minuto y medio.
-    let last = Date.now(); const touch = () => { last = Date.now() }
-    const evs = ['pointerdown', 'keydown', 'scroll'] as const; evs.forEach((e) => addEventListener(e, touch, { passive: true, capture: true }))
-    const t = setInterval(() => { if (getState().settings.level && !document.hidden && (Date.now() - last < 90000 || window.speechSynthesis?.speaking)) addMinute() }, 60000)
-    return () => { clearInterval(t); evs.forEach((e) => removeEventListener(e, touch, { capture: true })) }
-  }, [])
+  useEffect(startClock, [])
   const [p = '', a, b] = path
   if (!sy.me && !sy.guest) return <Safe><Login /></Safe>
   if (!s.settings.level && sy.me && (sy.kind === 'busy' || sy.kind === 'idle')) return <main className="player" style={{ justifyItems: 'center', textAlign: 'center', paddingTop: '20vh' }}><Toto size={150} smoke /><p role="status">Cargando tu progreso…</p></main>

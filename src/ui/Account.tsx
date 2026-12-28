@@ -1,6 +1,6 @@
 import { LogIn } from 'lucide-react'
 import { useState } from 'react'
-import { newAvatar } from '../lib/avatar'
+import { cleanAvatar } from '../lib/avatar'
 import { ApiError, enter, enterGuest, enterOwner, hasLocal, leave, removeAccount, resetPassword, sync, useSync } from '../lib/api'
 import { useStore } from '../lib/store'
 import { AvatarPic } from './Avatar'
@@ -11,7 +11,7 @@ const go = async (set: (s: string) => void, busy: (b: boolean) => void, f: () =>
 export function AccountChip({ current }: { current?: boolean }) {
   const { me, kind } = useSync(), s = useStore()
   if (!me) return <a href="#/cuenta" className="btn go chip-me" aria-current={current ? 'page' : undefined}><LogIn size={19} />Iniciar sesión</a>
-  return <a href="#/perfil" className="me" aria-current={current ? 'page' : undefined} aria-label={`Mi perfil: ${me.name}`}><span className="photo"><AvatarPic a={s.avatar ?? newAvatar()} size={40} bust /></span><span className="me-name"><b>{me.name}</b><small>{kind === 'error' ? 'Sin sincronizar' : 'Mi perfil'}</small></span></a>
+  return <a href="#/perfil" className="me" aria-current={current ? 'page' : undefined} aria-label={`Mi perfil: ${me.name}`}><span className="photo"><AvatarPic a={cleanAvatar(s.avatar)} size={40} bust /></span><span className="me-name"><b>{me.name}</b><small>{kind === 'error' ? 'Sin sincronizar' : 'Mi perfil'}</small></span></a>
 }
 /** Entrar o crear cuenta. */
 export function AccountForm({ gate }: { gate?: boolean }) {

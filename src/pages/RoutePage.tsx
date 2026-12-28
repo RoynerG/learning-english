@@ -4,6 +4,7 @@ import { UNITS, unitById } from '../lib/content'
 import { lesson } from '../lib/exercises'
 import { speak } from '../lib/speech'
 import { PASS, addAttempt, addCards, addXp, examOpen, levelOpen, levelPassed, nextUnit, unitDone, unitOpen, update, useStore } from '../lib/store'
+import { useStudy } from '../lib/study'
 import { LEVELS, type Unit } from '../lib/types'
 import { Badge, Head, Rich, Say, go } from '../ui/bits'
 import { sfx } from '../ui/fx'
@@ -30,6 +31,7 @@ export function RoutePage() {
 
 /** La explicación, una idea cada vez, contada por Toto. */
 function Class({ u }: { u: Unit }) {
+  useStudy()
   const steps = [...u.notes, `**¡Ojo!** ${u.trap}`], [i, setI] = useState(0), last = i === steps.length - 1, to = (n: number) => { sfx('pop'); setI(n) }
   return <section className="stack"><div className="talker"><Toto size={112} mood={last ? 'wow' : 'happy'} look /><div className="talk-bubble" aria-live="polite"><p key={i} className="enter"><Rich t={steps[i]} /></p></div></div>
     <div className="row between"><button className="btn icon" aria-label="Idea anterior" disabled={!i} onClick={() => to(i - 1)}><ArrowLeft /></button><span className="dots" aria-label={`Idea ${i + 1} de ${steps.length}`}>{steps.map((_, k) => <i key={k} className={k === i ? 'on' : ''} />)}</span><button className="btn icon" aria-label="Idea siguiente" disabled={last} onClick={() => to(i + 1)}><ArrowRight /></button></div></section>

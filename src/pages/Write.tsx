@@ -3,6 +3,7 @@ import { PROMPTS } from '../content/extras'
 import { aiReview, languageTool, useSync, type AiReview } from '../lib/api'
 import { tokens } from '../lib/grade'
 import { addAttempt, addTally, levelOpen, markDone, useStore } from '../lib/store'
+import { useStudy } from '../lib/study'
 import { localIssues, rubric, type Issue, type Rubric } from '../lib/writing'
 import { Badge, Head, Meter, Say } from '../ui/bits'
 import { Locked, MoreLocked } from '../ui/Lock'
@@ -14,6 +15,7 @@ export function Write({ id }: { id?: string }) {
   return <div className="stack"><Head back="#/practicar" title="Escribir" /><div className="grid">{PROMPTS.filter((x) => levelOpen(s, x.level)).map((x) => <a key={x.id} className="card tile" href={'#/practicar/escribir/' + x.id}><span className="row between"><Badge l={x.level} />{s.done[x.id] && <span className="small soft">Hecho ✓</span>}</span><h3>{x.title}</h3><span className="soft small">Desde {x.min} palabras</span></a>)}</div><MoreLocked items={PROMPTS} what="temas" /></div>
 }
 function Editor({ p }: { p: (typeof PROMPTS)[number] }) {
+  useStudy()
   const K = 'anden.draft.' + p.id, accent = useStore().settings.accent, ai = useSync().ai, [t, setT] = useState(() => localStorage.getItem(K) ?? ''), [busy, setBusy] = useState(false), [res, setRes] = useState<{ text: string; issues: Issue[]; r?: Rubric; ai?: AiReview; warn?: string } | null>(null), n = tokens(t).length
   useEffect(() => { try { localStorage.setItem(K, t) } catch { /* sin espacio */ } }, [K, t])
   const check = async () => {

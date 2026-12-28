@@ -1,6 +1,6 @@
 import { Check, UserPlus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { COLORS, EYES, HAIR_COLORS, HAIR_GROUPS, ITEMS, SKINS, SLOT_NAME, itemKey, newAvatar, type Avatar, type Item, type Slot } from '../lib/avatar'
+import { COLORS, EYES, HAIR_COLORS, HAIR_GROUPS, ITEMS, SKINS, SLOT_NAME, cleanAvatar, itemKey, type Avatar, type Item, type Slot } from '../lib/avatar'
 import { friends, sync, useSync, type Friend, type FriendList } from '../lib/api'
 import { REWARD, coins, owns } from '../lib/coins'
 import { streak } from '../lib/state'
@@ -23,7 +23,7 @@ function Shop({ a, set, tryOn }: { a: Avatar; set: (p: Partial<Avatar>) => void;
   const s = useStore(), have = coins(s), [slot, setSlot] = useState<Slot>('top'), [sel, setSel] = useState<Item | null>(null)
   const pick = (i: Item) => { sfx('pop'); if (owns(s, itemKey(i))) { setSel(null); tryOn(null); set({ [i.slot]: i.id }) } else { setSel(i); tryOn(i) } }
   return <div className="stack"><p className="soft">Aprueba lecciones y exámenes para ganar monedas: {REWARD.round} por vuelta nueva y {REWARD.exam} por aprobar un nivel.</p>
-    <Tabs value={slot} set={(x) => { setSlot(x); setSel(null); tryOn(null) }} items={(Object.keys(SLOT_NAME) as Slot[]).map((k) => [k, SLOT_NAME[k]])} />
+    <div className="wrap-tabs"><Tabs value={slot} set={(x) => { setSlot(x); setSel(null); tryOn(null) }} items={(Object.keys(SLOT_NAME) as Slot[]).map((k) => [k, SLOT_NAME[k]])} /></div>
     {sel && <div className="note row between popin" role="status"><span><b>{sel.name}</b>, <Coin n={sel.price} /></span>{have >= sel.price ? <button className="btn go" onClick={() => { buy(itemKey(sel)); set({ [sel.slot]: sel.id }); setSel(null); tryOn(null); sfx('win'); confetti(50) }}>Comprar y ponérmelo</button> : <span>Te faltan {sel.price - have}. ¡Una lección más!</span>}</div>}
     <div className="looks big">{ITEMS.filter((i) => i.slot === slot).sort((x, y) => x.price - y.price).map((i) => { const mine = owns(s, itemKey(i)), on = a[slot] === i.id; return <button key={i.id} className={`look ${mine ? '' : 'locked'}`} aria-pressed={sel ? sel.id === i.id : on} onClick={() => pick(i)}><AvatarPic a={{ ...a, [slot]: i.id }} size={92} bust={slot === 'hat' || slot === 'glasses'} feet={slot === 'pet'} /><b>{i.name}</b><small>{on ? 'Puesto' : mine ? 'Tuyo' : <Coin n={i.price} />}</small></button> })}</div></div>
 }
@@ -45,7 +45,7 @@ function Friends() {
 }
 type Tab = 'look' | 'shop' | 'friends' | 'account'
 export function Profile({ tab: first }: { tab?: string }) {
-  const s = useStore(), { me } = useSync(), a = s.avatar ?? newAvatar(), [tab, setTab] = useState<Tab>(first === 'amigos' ? 'friends' : first === 'cuenta' ? 'account' : first === 'tienda' ? 'shop' : 'look'), [trial, setTrial] = useState<Item | null>(null), [hop, setHop] = useState(0), st = streak(s)
+  const s = useStore(), { me } = useSync(), a = cleanAvatar(s.avatar), [tab, setTab] = useState<Tab>(first === 'amigos' ? 'friends' : first === 'cuenta' ? 'account' : first === 'tienda' ? 'shop' : 'look'), [trial, setTrial] = useState<Item | null>(null), [hop, setHop] = useState(0), st = streak(s)
   const set = (p: Partial<Avatar>) => { saveAvatar({ ...a, ...p }); setHop((n) => n + 1) }
   return <div className="stack" style={{ gap: '1.25rem' }}><section className="card hero"><button className="portrait" onClick={() => { sfx('pop'); setHop(hop + 1) }} aria-label="Saludar a tu personaje"><span key={hop} className={hop ? 'hop' : ''}><AvatarPic a={trial ? { ...a, [trial.slot]: trial.id } : a} size={170} move /></span></button>
       <div className="stack tight"><h1>{me && !me.key ? me.name : 'Tu personaje'}</h1><div className="row"><Badge l={currentLevel(s)} /><b>🔥 {st} {st === 1 ? 'día' : 'días'}</b></div><Coin n={coins(s)} />{trial && <p className="soft small">Te lo estás probando.</p>}</div></section>

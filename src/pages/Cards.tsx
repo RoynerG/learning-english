@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Rating, type Grade } from 'ts-fsrs'
 import { DECKS } from '../lib/content'
 import { addCards, currentLevel, dueCards, preview, removeCard, review, useStore } from '../lib/store'
+import { useStudy } from '../lib/study'
 import { speak } from '../lib/speech'
 import { LEVELS, type Level } from '../lib/types'
 import { Badge, Head, Say } from '../ui/bits'
@@ -13,6 +14,7 @@ function span(ms: number) { const m = ms / 60000; return m < 60 ? `${Math.max(1,
 
 export function Cards() {
   const s = useStore(), d = dueCards(s), [on, setOn] = useState(false), [show, setShow] = useState(false), [q, setQ] = useState(''), [lv, setLv] = useState<Level>(currentLevel(s)), [form, setForm] = useState({ en: '', es: '', ex: '' })
+  useStudy(on)
   const c = d.due[0] ?? d.fresh[0]
   // Alterna la dirección: reconocer y producir.
   const toEn = !!c?.card && c.card.reps % 2 === 1
