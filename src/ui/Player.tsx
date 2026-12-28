@@ -4,13 +4,18 @@ import { DIALOGUES } from '../lib/content'
 import { shuffle } from '../lib/exercises'
 import { checkText, scoreSpeech, type SpeechResult } from '../lib/grade'
 import { canRecognize, listen, speak, speakDialogue, stopSpeaking } from '../lib/speech'
-import { record } from '../lib/store'
+import { coins } from '../lib/coins'
+import { getState, record } from '../lib/store'
 import type { Exercise, Skill } from '../lib/types'
 import { Rich, Say } from './bits'
 import { confetti, sfx } from './fx'
 import { Toto } from './Toto'
 import type { Tally } from '../lib/state'
 
+let mark = 0
+/** Monedas al empezar, para enseñar al final cuántas se ganaron. */
+export const markCoins = () => { mark = coins(getState()) }
+export const coinGain = () => Math.max(0, coins(getState()) - mark)
 export interface Result { ex: Exercise; ok: boolean | null; given: string }
 export const tally = (rs: Result[]) => { const t: Partial<Record<Skill, Tally>> = {}; for (const r of rs) if (r.ok !== null) { const x = (t[r.ex.skill] ??= [0, 0]); x[1]++; if (r.ok) x[0]++ } return t }
 export const percent = (rs: Result[]) => { const v = rs.filter((r) => r.ok !== null); return v.length ? Math.round((100 * v.filter((r) => r.ok).length) / v.length) : 0 }
@@ -21,7 +26,7 @@ export function Player({ items, exam, minutes, title, onFinish, onExit }: { item
   const [queue, setQueue] = useState(items), [i, setI] = useState(0), [ans, setAns] = useState<Ans | null>(null), [left, setLeft] = useState((minutes ?? 0) * 60)
   const combo = useRef(0), results = useRef<Result[]>([]), ended = useRef(false), ex = queue[i]
   const finish = useCallback(() => { if (ended.current) return; ended.current = true; stopSpeaking(); if (exam) for (const r of results.current) if (r.ok !== null) record(r.ex, r.ok, r.given); onFinish(results.current) }, [exam, onFinish])
-  useEffect(() => () => stopSpeaking(), [])
+  useEffect(() => { markCoins(); return () => stopSpeaking() }, [])
   useEffect(() => {
     if (!minutes) return
     const end = Date.now() + minutes * 60000

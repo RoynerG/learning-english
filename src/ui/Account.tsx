@@ -1,16 +1,18 @@
 import { LogIn } from 'lucide-react'
 import { useState } from 'react'
+import { newAvatar } from '../lib/avatar'
 import { ApiError, enter, enterGuest, enterOwner, hasLocal, leave, removeAccount, resetPassword, sync, useSync } from '../lib/api'
+import { useStore } from '../lib/store'
+import { AvatarPic } from './Avatar'
 
 const go = async (set: (s: string) => void, busy: (b: boolean) => void, f: () => Promise<unknown>) => { set(''); busy(true); try { await f() } catch (e) { set((e as Error).message) } busy(false) }
 
 /** Acceso siempre visible: nombre de la cuenta o botón para iniciar sesión. */
 export function AccountChip({ current }: { current?: boolean }) {
-  const { me, kind } = useSync()
+  const { me, kind } = useSync(), s = useStore()
   if (!me) return <a href="#/cuenta" className="btn go chip-me" aria-current={current ? 'page' : undefined}><LogIn size={19} />Iniciar sesión</a>
-  return <a href="#/cuenta" className="me" aria-current={current ? 'page' : undefined} aria-label={`Mi cuenta: ${me.name}`}><span className="avatar" aria-hidden="true">{me.name[0].toUpperCase()}</span><span className="me-name"><b>{me.name}</b><small>{kind === 'error' ? 'Sin sincronizar' : 'Mi cuenta'}</small></span></a>
+  return <a href="#/perfil" className="me" aria-current={current ? 'page' : undefined} aria-label={`Mi perfil: ${me.name}`}><span className="photo"><AvatarPic a={s.avatar ?? newAvatar()} size={40} bust /></span><span className="me-name"><b>{me.name}</b><small>{kind === 'error' ? 'Sin sincronizar' : 'Mi perfil'}</small></span></a>
 }
-export const AccountPage = () => <div className="stack" style={{ gap: '1.5rem', maxWidth: '42rem' }}><h1>Mi cuenta</h1><AccountCard /><ShareCard /></div>
 /** Entrar o crear cuenta. */
 export function AccountForm({ gate }: { gate?: boolean }) {
   const [mode, setMode] = useState<'login' | 'register' | 'owner'>('login'), [name, setName] = useState(''), [pw, setPw] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [down, setDown] = useState(false)

@@ -1,4 +1,5 @@
 import { absorb, didSaveFail, getState, onChange, reset } from './store'
+import type { Avatar } from './avatar'
 import { empty, isState } from './state'
 import { useSyncExternalStore } from 'react'
 
@@ -100,6 +101,10 @@ export interface AiReview { score: number; level: string; summary: string; corre
 export const aiReview = (task: string, text: string, level: string) => call<AiReview>('ai', { mode: 'review', task, text, level })
 export interface AiTurn { reply: string; correction: string; tip: string }
 export const aiTalk = (scene: string, level: string, turns: { role: 'user' | 'assistant'; content: string }[]) => call<AiTurn>('ai', { mode: 'talk', scene, level, turns })
+
+export interface Friend { id: string; name: string; avatar: Avatar; level?: string; streak?: number; week?: number; lessons?: number }
+export interface FriendList { me: Friend | null; friends: Friend[]; in: Friend[]; out: Friend[] }
+export const friends = (action: 'list' | 'request' | 'accept' | 'remove', data: { name?: string; id?: string } = {}) => call<FriendList>('friends', { action, ...data })
 
 /* ---------- Servicios públicos gratuitos (sin clave) ---------- */
 const json = async (u: string, init?: RequestInit) => { const r = await fetch(u, { ...init, signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(String(r.status)); return r.json() }

@@ -29,14 +29,13 @@ ul, ol { list-style: none; } button, input, textarea, select { font: inherit; co
 .brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 800; font-size: 1.6rem; padding: 0 0.5rem 1rem; text-decoration: none; }
 .side .foot { margin-top: auto; display: grid; gap: 0.6rem; } .topbar { display: none; }
 .me { display: flex; align-items: center; gap: 0.65rem; padding: 0.55rem 0.7rem; border-radius: 16px; background: var(--track); text-decoration: none; min-width: 0; } .me[aria-current] { background: var(--lila); } .me-name { display: grid; min-width: 0; line-height: 1.15; } .me-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .me-name small { color: var(--soft); }
-.avatar { width: 2.2rem; height: 2.2rem; border-radius: 50%; flex: none; display: grid; place-items: center; font: 700 1.1rem var(--head); background: var(--go); color: var(--on-go); }
 .nav { display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 0.8rem; border-radius: 16px; text-decoration: none; font-weight: 650; font-size: 1.125rem; color: var(--soft); }
 .nav:hover { background: var(--track); } .nav[aria-current] { background: var(--lila); color: var(--ink); }
 main { padding: 1.75rem clamp(1rem, 4vw, 3rem) 4rem; max-width: 60rem; width: 100%; margin: 0 auto; }
 @media (max-width: 800px) {
   .shell { display: block; } main { padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(7rem + env(safe-area-inset-bottom)); }
   .side { position: fixed; inset: auto 0.6rem calc(0.6rem + env(safe-area-inset-bottom)); height: auto; z-index: 20; flex-direction: row; padding: 0.35rem; gap: 0; border: 2px solid var(--line); border-radius: 24px; box-shadow: 0 8px 24px #3b2f5c2b; }
-  .side .brand, .side .foot { display: none; } .topbar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.9rem; } .topbar .brand { padding: 0; font-size: 1.35rem; } .topbar .btn { min-height: 2.6rem; padding-inline: 1rem; } .topbar .me { padding: 0.3rem 0.75rem 0.3rem 0.35rem; max-width: 55%; } .topbar .me small { display: none; } .nav { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 0; font-size: 0.8rem; padding: 0.4rem 0; border-radius: 18px; } h1 { font-size: 1.65rem; }
+  .side .brand, .side .foot { display: none; } .topbar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.9rem; } .topbar .brand { padding: 0; font-size: 1.35rem; } .topbar .btn { min-height: 2.6rem; padding-inline: 1rem; } .topbar .me { padding: 0.3rem 0.75rem 0.3rem 0.35rem; max-width: 10.5rem; } .topbar .me small { display: none; } .nav { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 0; font-size: 0.8rem; padding: 0.4rem 0; border-radius: 18px; } h1 { font-size: 1.65rem; }
 }
 
 /* piezas */
@@ -61,6 +60,18 @@ textarea.field { min-height: 11rem; resize: vertical; line-height: 1.6; } label 
 .list > * + * { border-top: 2px solid var(--line); } .list > * { padding: 0.75rem 0; } .list > :first-child { padding-top: 0; } .list > :last-child { padding-bottom: 0; }
 .days { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; } .days ul { display: grid; gap: 4px; justify-items: center; } .days li { aspect-ratio: 1; border-radius: 50%; background: var(--track); width: 100%; max-width: 1.7rem; }
 .album { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr)); } .album li { aspect-ratio: 1; border-radius: 18px; display: grid; place-items: center; font-size: 1.8rem; background: var(--track); color: var(--soft); } .album li.on { background: var(--sun); } .album li:not(.on) { font-size: 1rem; font-weight: 800; }
+
+/* perfil */
+.wrap-tabs .tabs { flex-wrap: wrap; overflow: visible; }
+.nav.theme { width: 100%; border: 0; background: none; text-align: left; } .topbar .theme { padding: 0; width: 2.75rem; min-height: 2.75rem; flex: none; }
+.coin { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 800; white-space: nowrap; } .coin i { width: 1.15em; height: 1.15em; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #ffe88a, #ffc21f 60%, #e09a00); box-shadow: inset 0 0 0 2px #d08c00; flex: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hero { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; } .hero .coin { font-size: 1.4rem; } .portrait { border: 0; padding: 0; background: none; border-radius: 28px; overflow: hidden; line-height: 0; flex: none; } .avatar-pic { display: block; border-radius: 22px; overflow: hidden; }
+.photo { border-radius: 50%; overflow: hidden; flex: none; line-height: 0; } .photo .avatar-pic { border-radius: 50%; }
+.swatch { width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--line); display: grid; place-items: center; color: #fff; } .swatch svg { filter: drop-shadow(0 0 2px #000a); } .swatch[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--bar); }
+.looks { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); } .looks.big { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); } .look { display: grid; justify-items: center; align-content: start; gap: 0.25rem; padding: 0.5rem 0.3rem; border-radius: 20px; border: 3px solid var(--line); background: var(--card); line-height: 1.2; text-align: center; } .look[aria-pressed='true'] { border-color: var(--bar); background: var(--lila); } .look.locked { background: var(--track); }
+.friend { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.75rem; border-radius: 20px; background: var(--track); flex-wrap: wrap; } .friend.mine { background: var(--sun); } .friend .pos { min-width: 1.8rem; text-align: center; font-size: 1.25rem; } .friend .grow { min-width: 7rem; overflow-wrap: anywhere; }
+.shut { opacity: 0.75; background: var(--track); } .stop[aria-disabled] { cursor: default; } .stop[aria-disabled] i { color: var(--soft); } .stop[aria-disabled] h3 { color: var(--soft); } .tabs button:disabled { opacity: 0.55; cursor: default; display: inline-flex; align-items: center; gap: 0.3rem; }
 
 /* escena */
 .scene { position: relative; border-radius: 30px; overflow: hidden; min-height: 25rem; display: grid; grid-template-rows: auto 1fr; color: #3b2f5c; background: linear-gradient(#bfe5ff, #eaf8ff 70%); } .scene.night { background: linear-gradient(#3a2f70, #7d64b8 75%); color: #fff; }
@@ -110,6 +121,7 @@ table { width: 100%; border-collapse: collapse; } th, td { text-align: left; pad
   .enter { animation: rise 0.35s var(--boing) both; } .popin { animation: popin 0.45s var(--boing) both; } .shake { animation: shake 0.4s; } .hop { animation: hop 0.6s var(--boing); } .opt.ok, .race button.hit { animation: yay 0.4s var(--boing); } .opt.no { animation: shake 0.4s; }
   .stars i { animation: popin 0.5s var(--boing) both; } .stars i:nth-child(2) { animation-delay: 0.2s; } .stars i:nth-child(3) { animation-delay: 0.4s; }
   .eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; } .toto-body { animation: chug 0.7s ease-in-out infinite alternate; } .m-wow .toto-body { animation-duration: 0.22s; } .m-sad .toto-body, .m-sleep .toto-body { animation-duration: 1.6s; }
+  .alive .body { animation: chug 0.9s ease-in-out infinite alternate; } .alive .pet { animation: chug 0.45s ease-in-out infinite alternate; }
   .scene .wheel, .ride .wheel, .m-wow .wheel { animation: spin 1.4s linear infinite; } .smoke circle { transform-box: fill-box; transform-origin: center; animation: puff 2.1s ease-out infinite; } .smoke circle:nth-child(2) { animation-delay: 0.7s; } .smoke circle:nth-child(3) { animation-delay: 1.4s; }
   .h1 { animation: slide 46s linear infinite; } .h2 { animation: slide 22s linear infinite; } .rail { animation: rail 0.7s linear infinite; } .cloud { animation: drift 60s linear infinite; } .c0 { animation-delay: -30s; } .c1 { animation-delay: -14s; animation-duration: 75s; } .c2 { animation-delay: -52s; animation-duration: 90s; } .rider { animation: arrive 1.1s cubic-bezier(.2, .9, .3, 1) both; } .sun { animation: chug 3s ease-in-out infinite alternate; }
   .btn.live { animation: pulse 1.2s infinite; } .stop.here i { animation: yay 1.6s ease-in-out infinite; }

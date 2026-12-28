@@ -7,10 +7,11 @@ import { UNITS } from '../lib/content'
 import { shuffle } from '../lib/exercises'
 import { tokens } from '../lib/grade'
 import { canRecognize, canRecord, listen, recorder, speak } from '../lib/speech'
-import { addTally, currentLevel, markDone, useStore } from '../lib/store'
+import { addTally, currentLevel, levelOpen, markDone, useStore } from '../lib/store'
 import { localIssues } from '../lib/writing'
-import { LEVELS, type Level } from '../lib/types'
+import type { Level } from '../lib/types'
 import { Badge, Head, Say, Tabs } from '../ui/bits'
+import { LevelTabs, Locked, MoreLocked } from '../ui/Lock'
 import { SpeakBox } from '../ui/Player'
 
 const SOUNDS = [...BASE_SOUNDS, ...MORE_SOUNDS]
@@ -31,8 +32,8 @@ function Rhythm() {
     <h2>¿Dónde va el acento?</h2>{STRESS.map((g) => <section key={g.rule} className="card stack tight"><h3>{g.rule}</h3><p>{g.tip}</p><ul className="list">{g.words.map(([w, h]) => <li key={w} className="row"><Say text={w} /><span className="grow"><b lang="en">{w}</b><br /><span className="soft">{h}</span></span></li>)}</ul></section>)}</div>
 }
 function Twist() {
-  const [i, setI] = useState(0), t = TWISTERS[i]
-  return <section className="card stack"><div className="row"><Badge l={t.level} /><span className="soft">{t.focus}</span></div><p className="soft">Primero despacio y claro. Luego cada vez más rápido.</p><SpeakBox key={i} target={t.text} onResult={(r) => { if (r) { addTally('speaking', r.score >= 70 ? 1 : 0, 1, 4); markDone('pron') } setI((i + 1) % TWISTERS.length) }} /><Compare key={'t' + i} /></section>
+  const s = useStore(), [i, setI] = useState(0), open = TWISTERS.filter((x) => levelOpen(s, x.level)), t = open[i % open.length]
+  return <section className="card stack"><div className="row"><Badge l={t.level} /><span className="soft">{t.focus}</span></div><p className="soft">Primero despacio y claro. Luego cada vez más rápido.</p><SpeakBox key={i} target={t.text} onResult={(r) => { if (r) { addTally('speaking', r.score >= 70 ? 1 : 0, 1, 4); markDone('pron') } setI(i + 1) }} /><Compare key={'t' + i} /><MoreLocked items={TWISTERS} what="trabalenguas" /></section>
 }
 /** Grabadora: escucha tu propia voz junto al modelo. */
 function Compare() {
@@ -43,12 +44,13 @@ function Compare() {
 }
 function Shadow() {
   const s = useStore(), [level, setLevel] = useState<Level>(currentLevel(s)), [list, setList] = useState(() => shuffle(UNITS.filter((u) => u.level === currentLevel(s)).flatMap((u) => u.sentences))), [n, setN] = useState(0), x = list[n % list.length]
-  return <div className="stack"><Tabs value={level} set={(l) => { setLevel(l); setN(0); setList(shuffle(UNITS.filter((u) => u.level === l).flatMap((u) => u.sentences))) }} items={LEVELS.map((l) => [l, l])} /><section className="card stack"><p className="soft">Escucha, y repite imitando el ritmo y la entonación.</p><SpeakBox key={x.en} target={x.en} sub={x.es} onResult={(r) => { if (r) addTally('speaking', r.score >= 70 ? 1 : 0, 1, 3); setN(n + 1) }} /><Compare key={'c' + n} /></section></div>
+  return <div className="stack"><LevelTabs value={level} set={(l) => { setLevel(l); setN(0); setList(shuffle(UNITS.filter((u) => u.level === l).flatMap((u) => u.sentences))) }} /><section className="card stack"><p className="soft">Escucha, y repite imitando el ritmo y la entonación.</p><SpeakBox key={x.en} target={x.en} sub={x.es} onResult={(r) => { if (r) addTally('speaking', r.score >= 70 ? 1 : 0, 1, 3); setN(n + 1) }} /><Compare key={'c' + n} /></section></div>
 }
 function Talks({ id }: { id?: string }) {
   const s = useStore(), [open, setOpen] = useState(id), t = TALKS.find((x) => x.id === open)
+  if (t && !levelOpen(s, t.level)) return <Locked level={t.level} back="#/practicar/hablar" />
   if (t) return <Talk key={t.id} t={t} back={() => setOpen(undefined)} />
-  return <div className="grid">{TALKS.map((x) => <button key={x.id} className="card tile" onClick={() => setOpen(x.id)}><span className="row between"><Badge l={x.level} />{s.done[x.id] && <span className="small soft">Hecho ✓</span>}</span><h3 lang="en">{x.title}</h3></button>)}</div>
+  return <div className="stack"><div className="grid">{TALKS.filter((x) => levelOpen(s, x.level)).map((x) => <button key={x.id} className="card tile" onClick={() => setOpen(x.id)}><span className="row between"><Badge l={x.level} />{s.done[x.id] && <span className="small soft">Hecho ✓</span>}</span><h3 lang="en">{x.title}</h3></button>)}</div><MoreLocked items={TALKS} what="conversaciones" /></div>
 }
 type Turn = { role: 'user' | 'assistant'; content: string; fix?: AiTurn; notes?: string[] }
 const FOLLOW = ['Interesting. Can you give me an example?', 'Why do you think that is?', 'What happened next?', 'And how did you feel about it?', 'What would you do differently?', 'Can you explain that in more detail?']

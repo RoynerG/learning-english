@@ -1,5 +1,5 @@
 import { isState, merge, type State } from '../../src/lib/state'
-import { body, identify, json, progress } from '../auth'
+import { body, identify, json, progress, publish } from '../auth'
 
 export const config = { path: '/api/sync' }
 
@@ -21,6 +21,8 @@ export default async (req: Request) => {
     if (old && !isState(old.data)) return json({ error: 'La copia guardada está dañada. No se ha sobrescrito.' }, 500)
     const next = old ? merge(old.data as State, state) : state
     const w = await store.setJSON(who.key, next, old?.etag ? { onlyIfMatch: old.etag } : { onlyIfNew: true })
+    // La tarjeta para amigos es secundaria: si falla, el progreso ya está guardado.
+    if (w.modified && !who.owner) await publish(who.id, who.name, next).catch((e) => console.error('perfil', e))
     if (w.modified) return json({ state: next, ai })
   }
   return json({ error: 'Otro dispositivo está guardando ahora. Se reintentará en breve.' }, 409)

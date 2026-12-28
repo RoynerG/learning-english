@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { createEmptyCard, fsrs, type Card, type Grade } from 'ts-fsrs'
 import { UNITS } from './content'
+import type { Avatar } from './avatar'
 import { empty, isState, merge, setPace, today, type Attempt, type State } from './state'
 import { LEVELS, type Exercise, type Level, type Skill, type Word } from './types'
 
@@ -53,13 +54,15 @@ export function record(ex: Exercise, ok: boolean, given = '') {
 }
 export const addTally = (skill: Skill, ok: number, total: number, xp: number) => update((s) => { const p = part(s), t = (p.sk[skill] ??= [0, 0]); t[0] += ok; t[1] += total; p.xp += xp })
 export const fixMistake = (key: string) => update((s) => { if (s.mistakes[key]) s.mistakes[key] = { ...s.mistakes[key], fixed: true, at: Date.now() } })
-export const addAttempt = (a: Omit<Attempt, 'id' | 'at'>) => update((s) => { s.attempts.push({ ...a, id: uid(), at: Date.now() }) })
+export const addAttempt = (a: Omit<Attempt, 'id' | 'at'>) => update((s) => { s.attempts.push({ ...a, id: uid(), at: Date.now() }); if (a.kind === 'level' && a.passed) s.done['examen-' + a.ref.slice(6)] ??= Date.now() })
 export const markDone = (id: string) => update((s) => { s.done[id] = Date.now() })
 
 const scheduler = fsrs({ request_retention: 0.9, enable_fuzz: true })
 export function addCards(ws: Word[]) {
   update((s) => { for (const w of ws) { const k = w.en.toLowerCase(), old = s.cards[k]; if (!old || old.del) s.cards[k] = { en: w.en, es: w.es, ex: w.ex, src: w.src, at: Date.now(), card: null } } })
 }
+export const saveAvatar = (a: Avatar) => update((s) => { s.avatar = { ...a, at: Date.now() } })
+export const buy = (key: string) => update((s) => { s.done[key] ??= Date.now() })
 export const removeCard = (en: string) => update((s) => { const c = s.cards[en.toLowerCase()]; if (c) { c.del = true; c.at = Date.now() } })
 const asCard = (c: Card | null, now: Date): Card => (c ? { ...c, due: new Date(c.due), last_review: c.last_review ? new Date(c.last_review) : undefined } : createEmptyCard(now))
 export const preview = (en: string) => { const now = new Date(); return scheduler.repeat(asCard(state.cards[en.toLowerCase()].card, now), now) }
@@ -83,4 +86,18 @@ export function nextUnit(s: State) {
   return UNITS.find((u) => LEVELS.indexOf(u.level) >= from && !unitDone(s, u.id)) ?? UNITS.find((u) => !unitDone(s, u.id))
 }
 export const currentLevel = (s: State): Level => nextUnit(s)?.level ?? 'C2'
-export const levelPassed = (s: State, l: Level) => s.attempts.some((a) => a.ref === 'level-' + l && a.passed)
+export const levelPassed = (s: State, l: Level) => !!s.done['examen-' + l] || s.attempts.some((a) => a.ref === 'level-' + l && a.passed)
+
+/* ---------- Candados ---------- */
+const startIdx = (s: State) => LEVELS.indexOf(s.settings.level ?? 'A1')
+/** Nivel completado: todas sus lecciones aprobadas, o su examen aprobado. */
+export const levelDone = (s: State, l: Level) => levelPassed(s, l) || UNITS.filter((u) => u.level === l).every((u) => unitDone(s, u.id))
+/** Abiertos: hasta el nivel de ubicación, y después uno a uno al completar el anterior. */
+export function levelOpen(s: State, l: Level): boolean { const i = LEVELS.indexOf(l); return i <= startIdx(s) || (levelOpen(s, LEVELS[i - 1]) && levelDone(s, LEVELS[i - 1])) }
+export const openLevels = (s: State) => LEVELS.filter((l) => levelOpen(s, l))
+export function unitOpen(s: State, id: string): boolean {
+  const i = UNITS.findIndex((u) => u.id === id), u = UNITS[i], prev = UNITS[i - 1]
+  if (!u) return false
+  if (s.units[id]) return true
+  return levelOpen(s, u.level) && (LEVELS.indexOf(u.level) < startIdx(s) || levelPassed(s, u.level) || prev?.level !== u.level || unitDone(s, prev.id))
+}

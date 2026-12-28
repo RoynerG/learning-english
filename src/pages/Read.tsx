@@ -3,16 +3,17 @@ import { useEffect, useMemo, useState } from 'react'
 import { article, news, roughLevel, type NewsItem } from '../lib/api'
 import { READINGS } from '../lib/content'
 import { readingEx } from '../lib/exercises'
-import { addAttempt, addCards, addTally, markDone, useStore } from '../lib/store'
+import { addAttempt, addCards, addTally, levelOpen, markDone, openLevels, useStore } from '../lib/store'
 import { speak, stopSpeaking } from '../lib/speech'
-import { LEVELS } from '../lib/types'
 import { Badge, Head, Tabs, TapText, Translate, go } from '../ui/bits'
+import { Locked, MoreLocked } from '../ui/Lock'
 import { Player, percent, tally, type Result } from '../ui/Player'
 import { Report } from '../ui/Report'
 
 export function ReadingPage({ id }: { id: string }) {
   const r = READINGS.find((x) => x.id === id), s = useStore(), [q, setQ] = useState(false), [res, setRes] = useState<Result[] | null>(null), items = useMemo(() => (r ? readingEx(r) : []), [r])
   if (!r) return <Head title="Esa lectura no existe" back="#/practicar/leer" />
+  if (!levelOpen(s, r.level)) return <Locked level={r.level} back="#/practicar/leer" />
   if (res) return <Report results={res} title={r.title}><button className="btn go" onClick={() => go('/practicar/leer')}>Más lecturas</button><button className="btn" onClick={() => { setRes(null); setQ(false) }}>Volver al texto</button></Report>
   if (q) return <Player items={items} title={r.title} onExit={() => setQ(false)} onFinish={(rs) => { setRes(rs); markDone(r.id); addAttempt({ kind: 'reading', ref: r.id, title: r.title, score: percent(rs), sk: tally(rs) }) }} />
   return <div className="stack" style={{ gap: '1.5rem' }}><Head back="#/practicar/leer" title={r.title} sub={<><Badge l={r.level} /> {r.cat}. Toca cualquier palabra para traducirla.</>} />
@@ -23,7 +24,7 @@ export function ReadingPage({ id }: { id: string }) {
 export function ReadHub() {
   const s = useStore(), [tab, setTab] = useState<'lib' | 'news'>('lib'), cats = ['Todo', ...new Set(READINGS.map((r) => r.cat))], [cat, setCat] = useState('Todo')
   return <div className="stack"><Head back="#/practicar" title="Leer" /><Tabs value={tab} set={setTab} items={[['lib', 'Lecturas por nivel'], ['news', 'Artículos de tecnología']]} />
-    {tab === 'news' ? <News /> : <><Tabs value={cat} set={setCat} items={cats.map((c) => [c, c])} />{LEVELS.map((l) => { const rs = READINGS.filter((r) => r.level === l && (cat === 'Todo' || r.cat === cat)); return rs.length > 0 && <section key={l} className="grid">{rs.map((r) => <a key={r.id} href={'#/lectura/' + r.id} className="card tile"><span className="row between"><Badge l={r.level} />{s.done[r.id] && <span className="small soft">Leída ✓</span>}</span><h3 lang="en">{r.title}</h3><span className="soft small">{r.cat}</span></a>)}</section> })}</>}</div>
+    {tab === 'news' ? <News /> : <><Tabs value={cat} set={setCat} items={cats.map((c) => [c, c])} />{openLevels(s).map((l) => { const rs = READINGS.filter((r) => r.level === l && (cat === 'Todo' || r.cat === cat)); return rs.length > 0 && <section key={l} className="grid">{rs.map((r) => <a key={r.id} href={'#/lectura/' + r.id} className="card tile"><span className="row between"><Badge l={r.level} />{s.done[r.id] && <span className="small soft">Leída ✓</span>}</span><h3 lang="en">{r.title}</h3><span className="soft small">{r.cat}</span></a>)}</section> })}<MoreLocked items={READINGS} what="lecturas" /></>}</div>
 }
 const TAGS: [string, string][] = [['technology', 'Tecnología'], ['programming', 'Programación'], ['webdev', 'Web'], ['datascience', 'Datos'], ['machinelearning', 'Machine learning'], ['llm', 'LLM'], ['ai', 'IA']]
 function News() {

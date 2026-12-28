@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { DECKS } from '../lib/content'
 import { raceItems } from '../lib/exercises'
-import { addAttempt, addXp, currentLevel, record, useStore } from '../lib/store'
-import { LEVELS } from '../lib/types'
+import { addAttempt, addXp, currentLevel, levelOpen, openLevels, record, useStore } from '../lib/store'
 import { Head, Meter } from '../ui/bits'
 import { confetti, sfx } from '../ui/fx'
 import { percent, tally, type Result } from '../ui/Player'
@@ -27,5 +26,5 @@ export function Race() {
   if (end) return <Report results={res.current} title={`${pts.toLocaleString('es')} puntos`} verdict={pts > prev.current ? 'nuevo récord' : `tu récord es ${prev.current.toLocaleString('es')}`}><button className="btn go" onClick={start}>Otra carrera</button><button className="btn" onClick={() => { setItems([]); setEnd(false) }}>Cambiar tema</button></Report>
   if (on) return <div className="player wide"><div className="row between num"><button className="btn quiet" onClick={() => setItems([])}>← Salir</button><span>{i + 1} de {items.length}</span><strong>{pts.toLocaleString('es')} puntos</strong></div><Meter v={(100 * left) / SECS} label="Tiempo restante" color="var(--go)" /><p className="ask" style={{ textAlign: 'center', padding: '1.5rem 0' }}>{ex.prompt}</p>
     <div className="race">{ex.options!.map((o, k) => <button key={o} disabled={pick !== null} className={pick === null ? '' : o === ex.answer ? 'hit' : 'dim'} onClick={() => choose(o)}><span aria-hidden="true">{'▲◆●■'[k]}</span>{o}</button>)}</div><p role="status" style={{ textAlign: 'center' }}>{pick !== null && (pick === ex.answer ? (combo > 1 ? `¡${combo} seguidas!` : '¡Correcto!') : `Era «${ex.answer}»`)}</p></div>
-  return <div className="stack"><Head back="#/practicar" title="Carrera" sub={`12 preguntas, ${SECS} segundos cada una. Cuanto más rápido aciertas, más puntos.`} /><label>Tema<select className="field" value={src} onChange={(e) => setSrc(e.target.value)}><optgroup label="Por nivel">{LEVELS.map((l) => <option key={l} value={l}>Vocabulario {l}</option>)}</optgroup><optgroup label="Por tema">{DECKS.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</optgroup>{mine.length >= 4 && <option value="mine">Mis tarjetas</option>}</select></label>{best > 0 && <p className="num">Tu récord: {best.toLocaleString('es')} puntos</p>}<div><button className="btn go big" onClick={start}>Empezar carrera</button></div></div>
+  return <div className="stack"><Head back="#/practicar" title="Carrera" sub={`12 preguntas, ${SECS} segundos cada una. Cuanto más rápido aciertas, más puntos.`} /><label>Tema<select className="field" value={src} onChange={(e) => setSrc(e.target.value)}><optgroup label="Por nivel">{openLevels(s).map((l) => <option key={l} value={l}>Vocabulario {l}</option>)}</optgroup><optgroup label="Por tema">{DECKS.filter((d) => levelOpen(s, d.level)).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</optgroup>{mine.length >= 4 && <option value="mine">Mis tarjetas</option>}</select></label>{best > 0 && <p className="num">Tu récord: {best.toLocaleString('es')} puntos</p>}<div><button className="btn go big" onClick={start}>Empezar carrera</button></div></div>
 }

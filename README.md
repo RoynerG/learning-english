@@ -14,6 +14,13 @@ App personal para aprender inglés desde cero (A1) hasta C2, pensada para hispan
 - **Escuchar, leer y escribir**: diálogos, dictados, lecturas, artículos de dev.to y redacción con nota.
 - **Canciones y series** por nivel, con 70 canciones famosas en video oficial (sin letra, por derechos de autor), y una **libreta de errores** automática.
 
+## Niveles, personaje y amigos
+
+- **Candados**: cada lección se abre al aprobar la anterior con 70. Un nivel se abre al completar todas las lecciones del anterior o aprobar su examen. Práctica y exámenes siguen la misma regla. La prueba de ubicación abre directamente tu nivel.
+- **Personaje y tienda**: los rasgos son gratis; la ropa, mascotas y fondos se compran con monedas ganadas estudiando. No hay dinero real.
+- **Amigos**: se agregan por usuario y la otra persona debe aceptar. Solo ven usuario, personaje, nivel, racha, lecciones y estrellas de la semana.
+- **Modo oscuro**: botón en el menú; al principio sigue al sistema.
+
 ## Cuentas
 
 La app empieza siempre por el inicio de sesión. Cada persona crea ahí su usuario y contraseña, y solo ve su progreso. No se pide correo. Se guardan en Netlify Blobs: la contraseña con scrypt y las sesiones como resumen SHA-256. La clave `APP_PASSWORD` es solo del dueño: no la compartas. Sirve para su propio progreso y para restablecer contraseñas olvidadas.

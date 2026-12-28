@@ -11,7 +11,9 @@ import { Progress } from './pages/Progress'
 import { RoutePage, UnitPage } from './pages/RoutePage'
 import { SettingsPage } from './pages/Settings'
 import { Today } from './pages/Today'
-import { AccountChip, AccountPage } from './ui/Account'
+import { ThemeButton, useTheme } from './ui/Theme'
+import { AccountChip } from './ui/Account'
+import { Profile } from './pages/Profile'
 import { Toto } from './ui/Toto'
 import { Welcome } from './pages/Welcome'
 
@@ -21,10 +23,7 @@ const read = () => location.hash.replace(/^#\/?/, '').split('/').map(decodeURICo
 export function App() {
   const s = useStore(), sy = useSync(), [path, setPath] = useState(read)
   useEffect(() => { const f = () => { stopSpeaking(); setPath(read()); scrollTo(0, 0) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
-  useEffect(() => {
-    const m = matchMedia('(prefers-color-scheme: dark)'), f = () => { const t = s.settings.theme; document.documentElement.dataset.theme = t === 'auto' ? (m.matches ? 'dark' : 'light') : t }
-    f(); m.addEventListener('change', f); return () => m.removeEventListener('change', f)
-  }, [s.settings.theme])
+  useTheme()
   useEffect(() => {
     // Suma minutos solo con la app visible y actividad (o audio) en el último minuto y medio.
     let last = Date.now(); const touch = () => { last = Date.now() }
@@ -40,9 +39,9 @@ export function App() {
   return <div className="shell">
     <nav className="side" aria-label="Principal"><a href="#/" className="brand"><Toto size={46} />Andén</a>
       {NAV.map(([k, n, I]) => <a key={k} href={'#/' + k} className="nav" aria-current={tab === k ? 'page' : undefined}><I size={22} />{n}</a>)}
-      <div className="foot"><a href="#/ajustes" className="nav" aria-current={p === 'ajustes' ? 'page' : undefined}><Cog size={22} />Ajustes</a><AccountChip current={p === 'cuenta'} /></div></nav>
-    <main><div className="topbar"><a href="#/" className="brand"><Toto size={40} />Andén</a><AccountChip /></div>{didSaveFail() && <p className="note no" role="alert">Este navegador no deja guardar tu progreso. Exporta una copia en Ajustes.</p>}
-      <Safe key={path.join('/')}>{p === 'ruta' ? <RoutePage /> : p === 'unidad' ? <UnitPage id={a} /> : p === 'practicar' ? <Practice section={a} arg={b} /> : p === 'lectura' ? <ReadingPage id={a} /> : p === 'examenes' ? <Exams /> : p === 'progreso' ? <Progress /> : p === 'ajustes' ? <SettingsPage /> : p === 'cuenta' ? <AccountPage /> : <Today />}</Safe></main>
+      <div className="foot"><ThemeButton text /><a href="#/ajustes" className="nav" aria-current={p === 'ajustes' ? 'page' : undefined}><Cog size={22} />Ajustes</a><AccountChip current={p === 'cuenta' || p === 'perfil'} /></div></nav>
+    <main><div className="topbar"><a href="#/" className="brand"><Toto size={40} />Andén</a><span className="row" style={{ flexWrap: 'nowrap', gap: '0.4rem', minWidth: 0 }}><ThemeButton /><AccountChip /></span></div>{didSaveFail() && <p className="note no" role="alert">Este navegador no deja guardar tu progreso. Exporta una copia en Ajustes.</p>}
+      <Safe key={path.join('/')}>{p === 'ruta' ? <RoutePage /> : p === 'unidad' ? <UnitPage id={a} /> : p === 'practicar' ? <Practice section={a} arg={b} /> : p === 'lectura' ? <ReadingPage id={a} /> : p === 'examenes' ? <Exams /> : p === 'progreso' ? <Progress /> : p === 'ajustes' ? <SettingsPage /> : p === 'cuenta' || p === 'perfil' ? <Profile tab={p === 'cuenta' ? 'cuenta' : a} /> : <Today />}</Safe></main>
   </div>
 }
 class Safe extends Component<{ children: ReactNode }, { e: Error | null }> {

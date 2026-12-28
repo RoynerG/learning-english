@@ -1,4 +1,5 @@
 import type { Card } from 'ts-fsrs'
+import type { Avatar } from './avatar'
 import type { Level, Skill } from './types'
 
 export type Tally = [ok: number, total: number]
@@ -15,6 +16,7 @@ export interface State {
   mistakes: Record<string, Mistake>
   days: Record<string, Record<string, DayPart>>
   done: Record<string, number>
+  avatar?: Avatar
 }
 
 export const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -53,9 +55,10 @@ export function merge(a: State, b: State): State {
   }
   const done = { ...a.done }
   for (const k in b.done) done[k] = Math.max(done[k] ?? 0, b.done[k])
+  const av = (b.avatar?.at ?? -1) > (a.avatar?.at ?? -1) ? b.avatar : a.avatar
   const seen = new Map([...a.attempts, ...b.attempts].map((x) => [x.id, x]))
   return {
-    v: 1, settings: b.settings.at > a.settings.at ? b.settings : a.settings, units, done, days,
+    v: 1, settings: b.settings.at > a.settings.at ? b.settings : a.settings, units, done, days, ...(av ? { avatar: av } : {}),
     cards: newest(a.cards, b.cards), mistakes: newest(a.mistakes, b.mistakes),
     attempts: [...seen.values()].sort((x, y) => x.at - y.at || (x.id < y.id ? -1 : 1)).slice(-600),
   }

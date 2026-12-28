@@ -1,7 +1,8 @@
 import { CHANNELS, SERIES } from '../content/extras'
 import { words } from '../lib/content'
-import { addCards, dueCards, markDone, useStore } from '../lib/store'
+import { addCards, dueCards, levelOpen, markDone, useStore } from '../lib/store'
 import { Badge, Head, Say } from '../ui/bits'
+import { MoreLocked } from '../ui/Lock'
 import { Cards } from './Cards'
 import { Race } from './Race'
 import { ReadHub } from './Read'
@@ -23,7 +24,7 @@ function Series() {
   const s = useStore()
   return <div className="stack"><Head back="#/practicar" title="Series" sub="Elige una de tu nivel y repite el mismo episodio tres veces." />
     <ol className="card stack tight"><li><strong>1.</strong> Con subtítulos en español, para conocer la historia.</li><li><strong>2.</strong> Con subtítulos en inglés, guardando palabras.</li><li><strong>3.</strong> Sin subtítulos. Elige una escena de un minuto e imítala en voz alta.</li></ol>
-    <div className="grid">{SERIES.map((x) => { const ws = words(x.vocab, 'series'); return <article key={x.title} className="card stack tight"><div className="row"><Badge l={x.level} /><span className="soft small">{x.accent} • {x.topic}</span></div><h2>{x.title}</h2><p>{x.why}</p><ul className="small stack tight">{ws.map((w) => <li key={w.en}><b lang="en">{w.en}</b>: {w.es}</li>)}</ul>
-      <div className="row"><button className="btn" disabled={ws.every((w) => s.cards[w.en.toLowerCase()] && !s.cards[w.en.toLowerCase()].del)} onClick={() => addCards(ws)}>Guardar palabras</button><a className="btn" target="_blank" rel="noreferrer" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(x.title + ' scene english subtitles')}`}>Ver escenas</a><button className="btn quiet" onClick={() => markDone('serie-' + x.title)}>{s.done['serie-' + x.title] ? 'Vista ✓' : 'Marcar como vista'}</button></div></article> })}</div></div>
+    <div className="grid">{SERIES.filter((x) => levelOpen(s, x.level)).map((x) => { const ws = words(x.vocab, 'series'); return <article key={x.title} className="card stack tight"><div className="row"><Badge l={x.level} /><span className="soft small">{x.accent} • {x.topic}</span></div><h2>{x.title}</h2><p>{x.why}</p><ul className="small stack tight">{ws.map((w) => <li key={w.en}><b lang="en">{w.en}</b>: {w.es}</li>)}</ul>
+      <div className="row"><button className="btn" disabled={ws.every((w) => s.cards[w.en.toLowerCase()] && !s.cards[w.en.toLowerCase()].del)} onClick={() => addCards(ws)}>Guardar palabras</button><a className="btn" target="_blank" rel="noreferrer" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(x.title + ' scene english subtitles')}`}>Ver escenas</a><button className="btn quiet" onClick={() => markDone('serie-' + x.title)}>{s.done['serie-' + x.title] ? 'Vista ✓' : 'Marcar como vista'}</button></div></article> })}</div><MoreLocked items={SERIES} what="series" /></div>
 }
 const Channels = () => <div className="stack"><Head back="#/practicar" title="Profes y canales" sub="Se abren fuera de la app." /><ul className="card list">{CHANNELS.map((c) => <li key={c.name}><a href={c.url} target="_blank" rel="noreferrer"><b>{c.name}</b></a><br /><span className="soft">{c.for}</span></li>)}</ul><p className="soft">¿Cómo suena una palabra? <Say text="pronunciation" label="Prueba con «pronunciation»" /></p></div>

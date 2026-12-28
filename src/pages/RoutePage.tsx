@@ -3,11 +3,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { UNITS, unitById } from '../lib/content'
 import { lesson } from '../lib/exercises'
 import { speak } from '../lib/speech'
-import { PASS, addAttempt, addCards, addXp, levelPassed, nextUnit, unitDone, update, useStore } from '../lib/store'
+import { PASS, addAttempt, addCards, addXp, levelOpen, levelPassed, nextUnit, unitDone, unitOpen, update, useStore } from '../lib/store'
 import { LEVELS, type Unit } from '../lib/types'
 import { Badge, Head, Rich, Say, go } from '../ui/bits'
 import { sfx } from '../ui/fx'
 import { Player, percent, tally, type Result } from '../ui/Player'
+import { Locked } from '../ui/Lock'
+import { Lock } from 'lucide-react'
 import { Report } from '../ui/Report'
 import { ROUNDS, roundOf } from '../lib/today'
 import { Toto, stickerOf } from '../ui/Toto'
@@ -16,11 +18,12 @@ const H = 104, off = (i: number) => Math.round(44 - 44 * Math.cos(i * 0.95))
 export function RoutePage() {
   const s = useStore(), here = nextUnit(s)?.id, ref = useRef<HTMLAnchorElement>(null)
   useEffect(() => { ref.current?.scrollIntoView({ block: 'center' }) }, [])
-  return <div className="stack" style={{ gap: '1.5rem' }}><Head title="Tu ruta" sub="Aprueba una estación y gana su sello." />
+  return <div className="stack" style={{ gap: '1.5rem' }}><Head title="Tu ruta" sub="Aprueba cada estación con 70 o más para abrir la siguiente." />
     {LEVELS.map((l) => { const us = UNITS.filter((u) => u.level === l), n = us.filter((u) => unitDone(s, u.id)).length, ex = levelPassed(s, l), k = us.length, pts = Array.from({ length: k + 1 }, (_, i) => [off(i) + 34, i * H + H / 2])
+      if (!levelOpen(s, l)) return <section key={l} className={`card row shut l${l}`}><Lock size={28} aria-hidden="true" /><span className="grow"><b>Nivel {l}</b><br /><span className="soft small">{k} lecciones. Completa {LEVELS[LEVELS.indexOf(l) - 1]} para abrirlo.</span></span><Badge l={l} /></section>
       return <section key={l} className={`card stack l${l}`}><div className="row between"><Badge l={l} /><b className="num soft">{n} de {k}</b></div>
         <div className="path"><svg className="line" width="180" height={(k + 1) * H} aria-hidden="true"><path d={pts.map(([x, y], i) => (i ? `C${pts[i - 1][0]} ${y - H / 2} ${x} ${y - H / 2} ${x} ${y}` : `M${x} ${y}`)).join('')} fill="none" stroke="color-mix(in oklab, var(--L) 40%, var(--card))" strokeWidth="9" strokeLinecap="round" strokeDasharray="1 17" /></svg>
-          {us.map((u, i) => { const d = unitDone(s, u.id), h = u.id === here; return <a key={u.id} ref={h ? ref : undefined} href={'#/unidad/' + u.id} className={`stop ${h ? 'here' : d ? 'done' : 'far'}`} style={{ paddingLeft: off(i) }}>{h && <span className="mini"><Toto size={62} /></span>}<i>{h ? '' : stickerOf(u.id)}</i><span className="grow"><h3>{u.title}</h3>{s.units[u.id] && <span className="small soft num">{'⭐'.repeat(roundOf(s, u.id))} Tu nota: {s.units[u.id].best}</span>}</span></a> })}
+          {us.map((u, i) => { const d = unitDone(s, u.id), h = u.id === here, open = unitOpen(s, u.id); return <a key={u.id} ref={h ? ref : undefined} href={open ? '#/unidad/' + u.id : undefined} aria-disabled={!open || undefined} className={`stop ${h ? 'here' : d ? 'done' : 'far'}`} style={{ paddingLeft: off(i) }}>{h && <span className="mini"><Toto size={62} /></span>}<i>{h ? '' : open ? stickerOf(u.id) : <Lock size={24} aria-label="Bloqueada" />}</i><span className="grow"><h3>{u.title}</h3>{s.units[u.id] && <span className="small soft num">{'⭐'.repeat(roundOf(s, u.id))} Tu nota: {s.units[u.id].best}</span>}</span></a> })}
           <a href="#/examenes" className={`stop ${ex ? 'done' : 'far'}`} style={{ paddingLeft: off(k) }}><i>🏁</i><h3>Examen {l}{ex ? ', ¡aprobado!' : ''}</h3></a></div></section> })}
   </div>
 }
@@ -39,8 +42,9 @@ export function UnitPage({ id }: { id: string }) {
   const u = unitById(id), s = useStore(), [run, setRun] = useState(0), [round, setRound] = useState(1), [res, setRes] = useState<Result[] | null>(null)
   const items = useMemo(() => (u && run ? lesson(u, round) : []), [u, run, round])
   if (!u) return <Head title="Esa lección no existe" back="#/ruta" />
+  if (!unitOpen(s, u.id)) return <Locked back="#/ruta" level={u.level} unit={levelOpen(s, u.level) ? UNITS[UNITS.indexOf(u) - 1]?.title : undefined} />
   const after = UNITS[UNITS.indexOf(u) + 1], got = roundOf(s, u.id), start = (n: number) => { setRound(n); setRes(null); setRun(run + 1) }
-  if (res) { const sc = percent(res), ok = sc >= PASS; return <Report results={res} title={ok ? (round === 1 ? '¡Estación completada!' : `¡Vuelta ${round} superada!`) : sc >= 50 ? '¡Casi!' : '¡Vamos otra vez!'} verdict={ok ? undefined : `necesitas ${PASS} para el sello`} sticker={ok && round === 1 ? stickerOf(u.id) : undefined}>{ok && after && <button className="btn go big" onClick={() => go('/unidad/' + after.id)}>Siguiente parada</button>}<button className={`btn ${ok ? '' : 'go big'}`} onClick={() => { setRes(null); setRun(run + 1) }}>Repetir</button><a className="btn" href="#/">Inicio</a></Report> }
+  if (res) { const sc = percent(res), ok = sc >= PASS; return <Report results={res} title={ok ? (round === 1 ? '¡Estación completada!' : `¡Vuelta ${round} superada!`) : sc >= 50 ? '¡Casi!' : '¡Vamos otra vez!'} verdict={ok ? undefined : `necesitas ${PASS} para el sello`} sticker={ok && round === 1 ? stickerOf(u.id) : undefined}>{ok && after && unitOpen(s, after.id) && <button className="btn go big" onClick={() => go('/unidad/' + after.id)}>Siguiente parada</button>}<button className={`btn ${ok ? '' : 'go big'}`} onClick={() => { setRes(null); setRun(run + 1) }}>Repetir</button><a className="btn" href="#/">Inicio</a></Report> }
   if (run) return <Player key={run} items={items} title={u.title} onExit={() => setRun(0)} onFinish={(rs) => {
     const sc = percent(rs); setRes(rs); addXp(10); addCards(u.words)
     update((x) => { const o = x.units[u.id]; x.units[u.id] = { best: Math.max(o?.best ?? 0, sc), tries: (o?.tries ?? 0) + 1, at: Date.now() }; if (sc >= PASS) x.done['vuelta-' + u.id] = Math.max(x.done['vuelta-' + u.id] ?? 0, round) }); addAttempt({ kind: 'lesson', ref: u.id, title: u.title, score: sc, sk: tally(rs), passed: sc >= PASS })
