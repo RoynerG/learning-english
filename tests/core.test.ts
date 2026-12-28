@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { FAMOUS as F1 } from '../src/content/famous'
 import { FAMOUS2 } from '../src/content/famous2'
 import { FAMOUS3 } from '../src/content/famous3'
+import { FAMOUS4 } from '../src/content/famous4'
 import { DECKS, DIALOGUES, READINGS, UNITS, hasWord, lookup, words } from '../src/lib/content'
 import { gap, lesson, levelExam, placementBlock, raceItems, skillExam, songGaps, weeklyExam } from '../src/lib/exercises'
 import { checkText, scoreSpeech } from '../src/lib/grade'
@@ -42,7 +43,7 @@ describe('ejercicios', () => {
   it('canciones', () => { for (const g of songGaps(['Row, row, row your boat', 'the and'])) expect(g.line).toContain(g.word) })
 })
 describe('canciones famosas', () => {
-  const FAMOUS = [...F1, ...FAMOUS2, ...FAMOUS3]
+  const FAMOUS = [...F1, ...FAMOUS2, ...FAMOUS3, ...FAMOUS4]
   it('identificadores únicos', () => expect(new Set(FAMOUS.map((f) => f.id)).size).toBe(FAMOUS.length))
   it('datos completos, sin palabras repetidas y con enlaces válidos', () => {
     expect(new Set(FAMOUS.map((f) => f.yt)).size).toBe(FAMOUS.length)
