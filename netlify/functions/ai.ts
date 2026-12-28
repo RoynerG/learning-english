@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod'
 import { z } from 'zod'
-import { body, guard, json } from '../auth'
+import { body, identify, json } from '../auth'
 
 export const config = { path: '/api/ai' }
 
@@ -23,8 +23,10 @@ const Turn = z.object({
 })
 
 export default async (req: Request) => {
-  const no = guard(req)
-  if (no) return no
+  const who = await identify(req)
+  if (who instanceof Response) return who
+  // La IA gasta créditos del dueño: solo se abre a las demás cuentas si lo decide con AI_FOR_ALL=1.
+  if (!who.owner && process.env.AI_FOR_ALL !== '1') return json({ error: 'La IA no está activada para tu cuenta.' }, 403)
   if (!process.env.ANTHROPIC_API_KEY) return json({ error: 'La IA no está activada en el servidor.' }, 503)
   let input: z.infer<typeof Input>
   try { input = Input.parse(await body(req, 100_000)) } catch { return json({ error: 'La petición no es válida o es demasiado larga.' }, 400) }

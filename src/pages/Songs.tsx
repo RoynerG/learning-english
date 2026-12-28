@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { FREE_SONGS, SONGS } from '../content/extras'
 import { FAMOUS as F1 } from '../content/famous'
 import { FAMOUS2 } from '../content/famous2'
+import { FAMOUS3 } from '../content/famous3'
 import { FamousSong, Video } from './Famous'
 import { songGaps } from '../lib/exercises'
 import { checkText } from '../lib/grade'
@@ -12,7 +13,7 @@ import { Badge, Head, Tabs } from '../ui/bits'
 
 /** Saca el identificador de un enlace de YouTube. */
 export const ytId = (u: string) => u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})(?![\w-])/)?.[1] ?? ''
-const FAMOUS = [...F1, ...FAMOUS2].sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level))
+const FAMOUS = [...F1, ...FAMOUS2, ...FAMOUS3].sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level))
 export function Songs() {
   const s = useStore(), [play, setPlay] = useState<{ id: string; title: string; lines: string[]; tts: boolean; yt?: string } | null>(null), [own, setOwn] = useState(''), [link, setLink] = useState(''), [fam, setFam] = useState(''), [lv, setLv] = useState<Level | 'all'>('all'), shop = useRef<HTMLElement>(null), famous = FAMOUS.find((x) => x.id === fam), [name, setName] = useState('')
   if (play) return <Karaoke key={play.id} song={play} back={() => setPlay(null)} />

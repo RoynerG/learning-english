@@ -1,18 +1,29 @@
-import { absorb, didSaveFail, getState, onChange } from './store'
-import { isState } from './state'
+import { absorb, didSaveFail, getState, onChange, reset } from './store'
+import { empty, isState } from './state'
 import { useSyncExternalStore } from 'react'
 
-const PASS_KEY = 'anden.key'
-export const getKey = () => localStorage.getItem(PASS_KEY) ?? ''
-export type SyncStatus = { kind: 'off' | 'idle' | 'busy' | 'ok' | 'error'; msg?: string; at?: number; ai: boolean }
-let status: SyncStatus = { kind: getKey() ? 'idle' : 'off', ai: false }
+const PASS_KEY = 'anden.key', SES_KEY = 'anden.session', TAG = 'anden.owner'
+/** Cuenta con la que se entró. `key` es la clave del dueño (modo antiguo); `session`, una cuenta normal. */
+export interface Me { id: string; name: string; session?: string; key?: string }
+function readMe(): Me | null {
+  const key = localStorage.getItem(PASS_KEY)
+  if (key) return { id: 'owner', name: 'dueño', key }
+  try { const m = JSON.parse(localStorage.getItem(SES_KEY) ?? 'null'); return m?.session ? m : null } catch { return null }
+}
+let me = readMe()
+if (me && !localStorage.getItem(TAG)) localStorage.setItem(TAG, me.id)
+let epoch = 0
+export type SyncStatus = { kind: 'off' | 'idle' | 'busy' | 'ok' | 'error'; msg?: string; at?: number; ai: boolean; me: Me | null }
+let status: SyncStatus = { kind: me ? 'idle' : 'off', ai: false, me }
 const subs = new Set<() => void>()
 const set = (s: Partial<SyncStatus>) => { status = { ...status, ...s }; subs.forEach((f) => f()) }
 export const useSync = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f) } }, () => status)
+// Si en otra pestaña se cambió de cuenta, esta se recarga para no mezclar progresos.
+window.addEventListener('storage', (e) => { if (e.key === TAG) location.reload() })
 
-async function call<T>(path: string, body: unknown): Promise<T> {
+async function call<T>(path: string, body: unknown, who: Me | null = me): Promise<T> {
   let r: Response
-  try { r = await fetch('/api/' + path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-app-key': encodeURIComponent(getKey()) }, body: JSON.stringify(body) }) } catch { throw new Error('Sin conexión. Tu progreso sigue guardado en este dispositivo.') }
+  try { r = await fetch('/api/' + path, { method: 'POST', headers: { 'content-type': 'application/json', ...(who?.session ? { 'x-session': who.session } : who?.key ? { 'x-app-key': encodeURIComponent(who.key) } : {}) }, body: JSON.stringify(body) }) } catch { throw new Error('Sin conexión. Tu progreso sigue guardado en este dispositivo.') }
   const isJson = r.headers.get('content-type')?.includes('json')
   if (!r.ok) throw new Error((isJson && (await r.json()).error) || (r.status === 404 ? 'El servidor no está disponible en esta copia de la app.' : `El servidor respondió con un error (${r.status}).`))
   if (!isJson) throw new Error('El servidor no está disponible en esta copia de la app.')
@@ -20,24 +31,57 @@ async function call<T>(path: string, body: unknown): Promise<T> {
 }
 
 let again = false
-export async function sync(): Promise<void> {
-  if (!getKey()) return
-  if (status.kind === 'busy') { again = true; return }
+export async function sync(): Promise<boolean> {
+  if (!me) return false
+  if (status.kind === 'busy') { again = true; return false }
+  const mine = epoch
   set({ kind: 'busy' })
+  let ok = false
   try {
     const r = await call<{ state: unknown; ai: boolean }>('sync', { state: getState() })
+    // Si se cambió de cuenta mientras llegaba la respuesta, se descarta.
+    if (mine !== epoch) return false
     if (!isState(r.state)) throw new Error('El servidor devolvió datos que no se pueden leer.')
-    absorb(r.state); set({ kind: 'ok', msg: undefined, at: Date.now(), ai: r.ai })
-  } catch (e) { set({ kind: 'error', msg: (e as Error).message }) }
-  if (again) { again = false; void sync() }
+    absorb(r.state); ok = true; set({ kind: 'ok', msg: undefined, at: Date.now(), ai: r.ai })
+  } catch (e) { if (mine === epoch) set({ kind: 'error', msg: (e as Error).message }) }
+  if (again && mine === epoch) { again = false; void sync() }
+  return ok
 }
-export async function setKey(k: string) { if (k) localStorage.setItem(PASS_KEY, k); else { localStorage.removeItem(PASS_KEY); set({ kind: 'off', ai: false, msg: undefined }) } if (k) await sync() }
+function become(next: Me | null) {
+  epoch++; again = false; me = next
+  localStorage.removeItem(PASS_KEY); localStorage.removeItem(SES_KEY)
+  if (next?.key) localStorage.setItem(PASS_KEY, next.key); else if (next) localStorage.setItem(SES_KEY, JSON.stringify(next))
+  // El progreso local de otra cuenta nunca se mezcla con el de esta.
+  const tag = localStorage.getItem(TAG)
+  if (next ? tag && tag !== next.id : tag) wipe()
+  if (next) localStorage.setItem(TAG, next.id); else localStorage.removeItem(TAG)
+  set({ kind: next ? 'idle' : 'off', msg: undefined, at: undefined, ai: false, me: next })
+}
+function wipe() { reset(); for (const k of Object.keys(localStorage)) if (k.startsWith('anden.draft.')) localStorage.removeItem(k) }
+export async function enter(action: 'login' | 'register', name: string, password: string) { const r = await call<{ id: string; name: string; session: string }>('account', { action, name, password }); become(r); await sync() }
+export async function enterOwner(key: string) {
+  const next: Me = { id: 'owner', name: 'dueño', key }
+  // Se comprueba la clave con un progreso vacío antes de tocar nada en este dispositivo.
+  await call('sync', { state: empty() }, next)
+  become(next); await sync()
+}
+/** Guarda, cierra la sesión y deja el dispositivo limpio. Devuelve false si no se pudo guardar antes. */
+export async function leave(force = false): Promise<boolean> {
+  for (let i = 0; !force && status.kind === 'busy' && i < 60; i++) await new Promise((r) => setTimeout(r, 250))
+  if (!force && !(await sync())) return false
+  await call('account', { action: 'logout' }).catch(() => {})
+  become(null); return true
+}
+export async function removeAccount(password: string) { await call('account', { action: 'delete', name: me!.name, password }); become(null) }
+export const resetPassword = (name: string, password: string) => call('account', { action: 'reset', name, password })
+/** Borra el progreso de este dispositivo sin tocar el servidor. */
+export const forget = () => { become(null); wipe() }
 
 let timer: ReturnType<typeof setTimeout> | undefined
 export function startSync() {
   void sync()
   onChange(() => { clearTimeout(timer); timer = setTimeout(sync, 8000) })
-  document.addEventListener('visibilitychange', () => { if (getKey()) { clearTimeout(timer); void sync() } })
+  document.addEventListener('visibilitychange', () => { if (me) { clearTimeout(timer); void sync() } })
   window.addEventListener('online', () => void sync())
 }
 export { didSaveFail }
