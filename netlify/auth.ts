@@ -71,7 +71,8 @@ export async function openSession(id: string) {
   const ok = await editAccount(id, (a) => { a.fails = 0; a.until = 0; a.sessions = [...a.sessions, { h: sha(token).toString('hex'), at: Date.now() }].slice(-10) })
   return ok ? `${id}.${token}` : null
 }
-export const closeSession = (id: string, session: string) => editAccount(id, (a) => { const h = sha(session.split('.')[1] ?? '').toString('hex'); a.sessions = a.sessions.filter((s) => s.h !== h) })
+export const sessionHash = (session: string) => sha(session.split('.')[1] ?? '').toString('hex')
+export const closeSession = (id: string, session: string) => editAccount(id, (a) => { a.sessions = a.sessions.filter((s) => s.h !== sessionHash(session)) })
 
 export function isOwner(req: Request): Response | null {
   const want = process.env.APP_PASSWORD ?? ''

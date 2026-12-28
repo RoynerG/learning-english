@@ -84,6 +84,8 @@ export async function leave(force = false): Promise<boolean> {
   become(null); return true
 }
 export async function removeAccount(password: string) { await call('account', { action: 'delete', name: me!.name, password }); become(null) }
+/** Cambia la contraseña y cierra la sesión en los demás dispositivos. */
+export const changePassword = (password: string, next: string) => call('account', { action: 'password', password, next })
 export const resetPassword = (name: string, password: string) => call('account', { action: 'reset', name, password })
 /** Borra el progreso de este dispositivo sin tocar el servidor. */
 export const forget = () => { become(null); wipe() }

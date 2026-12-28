@@ -63,6 +63,8 @@ textarea.field { min-height: 11rem; resize: vertical; line-height: 1.6; } label 
 
 .bubble-say small { display: block; margin-top: 0.3rem; font-size: 0.95rem; line-height: 1.2; }
 
+.pass { position: relative; display: block; } .pass .field { padding-right: 3.4rem; } .pass button { position: absolute; right: 0.3rem; top: 50%; transform: translateY(-50%); width: 2.75rem; height: 2.75rem; border: 0; background: none; border-radius: 14px; color: var(--soft); display: grid; place-items: center; }
+
 /* perfil */
 .wrap-tabs .tabs { flex-wrap: wrap; overflow: visible; }
 .nav.theme { width: 100%; border: 0; background: none; text-align: left; } .topbar .theme { padding: 0; width: 2.75rem; min-height: 2.75rem; flex: none; }
