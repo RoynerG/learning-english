@@ -90,8 +90,16 @@ export const levelPassed = (s: State, l: Level) => !!s.done['examen-' + l] || s.
 
 /* ---------- Candados ---------- */
 const startIdx = (s: State) => LEVELS.indexOf(s.settings.level ?? 'A1')
-/** Nivel completado: todas sus lecciones aprobadas, o su examen aprobado. */
+/** Nivel completado: todas sus lecciones aprobadas. Un examen ya aprobado también cuenta. */
 export const levelDone = (s: State, l: Level) => levelPassed(s, l) || UNITS.filter((u) => u.level === l).every((u) => unitDone(s, u.id))
+/** Lecciones que ya se pueden examinar: las aprobadas, y todas las de niveles que la prueba de ubicación dio por sabidos. */
+export const examUnits = (s: State, l: Level) => UNITS.filter((u) => u.level === l && (LEVELS.indexOf(l) < startIdx(s) || unitDone(s, u.id))).map((u) => u.id)
+/** El examen de nivel llega al final, con todas las lecciones hechas. */
+export const examOpen = (s: State, l: Level) => LEVELS.indexOf(l) < startIdx(s) || levelDone(s, l)
+/** Nivel con todas las lecciones hechas y el examen aún sin aprobar. */
+export const pendingExam = (s: State) => LEVELS.find((l) => !levelPassed(s, l) && UNITS.filter((u) => u.level === l).every((u) => unitDone(s, u.id)))
+/** Mínimo de lecciones para las pruebas cortas y el examen semanal. */
+export const MIN_TEST = 3
 /** Abiertos: hasta el nivel de ubicación, y después uno a uno al completar el anterior. */
 export function levelOpen(s: State, l: Level): boolean { const i = LEVELS.indexOf(l); return i <= startIdx(s) || (levelOpen(s, LEVELS[i - 1]) && levelDone(s, LEVELS[i - 1])) }
 export const openLevels = (s: State) => LEVELS.filter((l) => levelOpen(s, l))

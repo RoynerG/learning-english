@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { UNITS, unitById } from '../lib/content'
 import { lesson } from '../lib/exercises'
 import { speak } from '../lib/speech'
-import { PASS, addAttempt, addCards, addXp, levelOpen, levelPassed, nextUnit, unitDone, unitOpen, update, useStore } from '../lib/store'
+import { PASS, addAttempt, addCards, addXp, examOpen, levelOpen, levelPassed, nextUnit, unitDone, unitOpen, update, useStore } from '../lib/store'
 import { LEVELS, type Unit } from '../lib/types'
 import { Badge, Head, Rich, Say, go } from '../ui/bits'
 import { sfx } from '../ui/fx'
@@ -24,7 +24,7 @@ export function RoutePage() {
       return <section key={l} className={`card stack l${l}`}><div className="row between"><Badge l={l} /><b className="num soft">{n} de {k}</b></div>
         <div className="path"><svg className="line" width="180" height={(k + 1) * H} aria-hidden="true"><path d={pts.map(([x, y], i) => (i ? `C${pts[i - 1][0]} ${y - H / 2} ${x} ${y - H / 2} ${x} ${y}` : `M${x} ${y}`)).join('')} fill="none" stroke="color-mix(in oklab, var(--L) 40%, var(--card))" strokeWidth="9" strokeLinecap="round" strokeDasharray="1 17" /></svg>
           {us.map((u, i) => { const d = unitDone(s, u.id), h = u.id === here, open = unitOpen(s, u.id); return <a key={u.id} ref={h ? ref : undefined} href={open ? '#/unidad/' + u.id : undefined} aria-disabled={!open || undefined} className={`stop ${h ? 'here' : d ? 'done' : 'far'}`} style={{ paddingLeft: off(i) }}>{h && <span className="mini"><Toto size={62} /></span>}<i>{h ? '' : open ? stickerOf(u.id) : <Lock size={24} aria-label="Bloqueada" />}</i><span className="grow"><h3>{u.title}</h3>{s.units[u.id] && <span className="small soft num">{'⭐'.repeat(roundOf(s, u.id))} Tu nota: {s.units[u.id].best}</span>}</span></a> })}
-          <a href="#/examenes" className={`stop ${ex ? 'done' : 'far'}`} style={{ paddingLeft: off(k) }}><i>🏁</i><h3>Examen {l}{ex ? ', ¡aprobado!' : ''}</h3></a></div></section> })}
+          <a href="#/examenes" className={`stop ${ex ? 'done' : 'far'}`} style={{ paddingLeft: off(k) }}><i>{examOpen(s, l) ? '🏁' : <Lock size={24} aria-label="Bloqueado" />}</i><h3>Examen {l}{ex ? ', ¡aprobado!' : ''}</h3></a></div></section> })}
   </div>
 }
 

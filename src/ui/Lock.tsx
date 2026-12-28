@@ -16,5 +16,5 @@ export function MoreLocked({ items, what }: { items: { level: Level }[]; what: s
   return shut && next ? <p className="note row"><Lock size={20} aria-hidden="true" /><span>{shut} {what} más se abren al subir de nivel. Completa {before(next)} para abrir {next}.</span></p> : null
 }
 export function Locked({ level, unit, back }: { level: Level; unit?: string; back: string }) {
-  return <div className="stack"><Head back={back} title="Todavía está cerrado" /><section className="card stack" style={{ justifyItems: 'center', textAlign: 'center' }}><Toto size={140} mood="sleep" />{unit ? <p>Aprueba antes la lección <b>{unit}</b>.</p> : <p>Completa <Badge l={before(level)} /> para abrir <Badge l={level} />. También se abre si apruebas el examen {before(level)}.</p>}<a className="btn go big" href="#/ruta">Ir a mi ruta</a></section></div>
+  return <div className="stack"><Head back={back} title="Todavía está cerrado" /><section className="card stack" style={{ justifyItems: 'center', textAlign: 'center' }}><Toto size={140} mood="sleep" />{unit ? <p>Aprueba antes la lección <b>{unit}</b>.</p> : <p>Completa <Badge l={before(level)} /> para abrir <Badge l={level} />.</p>}<a className="btn go big" href="#/ruta">Ir a mi ruta</a></section></div>
 }

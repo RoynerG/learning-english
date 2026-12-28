@@ -1,10 +1,8 @@
 import { Check, Settings } from 'lucide-react'
 import { useSync } from '../lib/api'
-import { UNITS } from '../lib/content'
 import { dayTotals, streak, today } from '../lib/state'
-import { levelPassed, nextUnit, unitDone, useStore } from '../lib/store'
+import { nextUnit, pendingExam, useStore } from '../lib/store'
 import { daySteps } from '../lib/today'
-import { LEVELS } from '../lib/types'
 import { newAvatar } from '../lib/avatar'
 import { AvatarPic } from '../ui/Avatar'
 import { Goal } from '../ui/Goal'
@@ -18,7 +16,7 @@ export function Today() {
   const sy = useSync(), s = useStore(), next = nextUnit(s), t = dayTotals(s, today()), st = streak(s), goal = s.settings.minutes
   const steps = daySteps(s), todo = steps.find((x) => !x.done), nDone = steps.filter((x) => x.done).length
   const wk = s.attempts.filter((a) => a.ref === 'weekly').at(-1), weekly = Object.keys(s.units).length > 1 && (!wk || Date.now() - wk.at > 6 * 864e5)
-  const exam = LEVELS.find((x) => !levelPassed(s, x) && UNITS.filter((u) => u.level === x).every((u) => unitDone(s, u.id)))
+  const exam = pendingExam(s)
   return <div className="stack" style={{ gap: '1.5rem' }}>
     <Scene mood={t.min >= goal ? 'wow' : 'happy'}>
       <div className="row"><Badge l={exam ?? next?.level ?? 'C2'} /><b>{exam ? 'Toca examen' : todo ? `Paso ${nDone + 1} de ${steps.length} • ${todo.min} min` : '¡Clase completa!'}</b></div>

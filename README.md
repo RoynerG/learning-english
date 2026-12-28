@@ -16,7 +16,7 @@ App personal para aprender inglés desde cero (A1) hasta C2, pensada para hispan
 
 ## Niveles, personaje y amigos
 
-- **Candados**: cada lección se abre al aprobar la anterior con 70. Un nivel se abre al completar todas las lecciones del anterior o aprobar su examen. Práctica y exámenes siguen la misma regla. La prueba de ubicación abre directamente tu nivel.
+- **Candados**: cada lección se abre al aprobar la anterior con 70. Un nivel se abre al completar todas las lecciones del anterior. El examen de nivel exige lo mismo, y las pruebas cortas y el examen semanal, 3 lecciones. La práctica sigue los mismos niveles. La prueba de ubicación abre directamente tu nivel.
 - **Personaje y tienda**: los rasgos son gratis; la ropa, mascotas y fondos se compran con monedas ganadas estudiando. No hay dinero real.
 - **Amigos**: se agregan por usuario y la otra persona debe aceptar. Solo ven usuario, personaje, nivel, racha, lecciones y estrellas de la semana.
 - **Modo oscuro**: botón en el menú; al principio sigue al sistema.

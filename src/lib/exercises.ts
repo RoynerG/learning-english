@@ -80,8 +80,8 @@ export function weeklyExam(level: Level, doneUnits: string[]): ExamSpec {
     items: [...pick(us.flatMap((u) => u.quiz.map((m) => ({ m, id: u.id }))), 6).map(({ m, id }) => fromMcq(m, id, 'grammar')), ...pick(ws, 5).map((w) => vocabMcq(w, ws)), ...readingEx(pick(at(READINGS, level), 1)[0]).slice(0, 3), ...ss.slice(0, 3).map((s) => dictation(s, s.ref)), ...ss.slice(3, 6).map((s) => typeIt(s, s.ref)), ...ss.slice(6, 9).map((s) => speakIt(s, s.ref))],
   }
 }
-export function skillExam(skill: Skill, level: Level): ExamSpec {
-  const us = at(UNITS, level), ws = us.flatMap((u) => u.words), ss = shuffle(us.flatMap((u) => u.sentences.map((s) => ({ ...s, ref: u.id }))))
+export function skillExam(skill: Skill, level: Level, only?: string[]): ExamSpec {
+  const us = at(UNITS, level).filter((u) => !only || only.includes(u.id)), ws = us.flatMap((u) => u.words), ss = shuffle(us.flatMap((u) => u.sentences.map((s) => ({ ...s, ref: u.id }))))
   const items: Record<Skill, () => Exercise[]> = {
     grammar: () => pick(us.flatMap((u) => u.quiz.map((m) => fromMcq(m, u.id, 'grammar'))), 15),
     vocab: () => pick(ws, 15).map((w) => vocabMcq(w, ws)),
