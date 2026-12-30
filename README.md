@@ -10,8 +10,8 @@ App personal para aprender inglés desde cero (A1) hasta C2, pensada para hispan
 - **Tarjetas** con repaso espaciado (FSRS) y mazos de tecnología, programación, datos, machine learning, LLM, trabajo y vida diaria.
 - **Clase guiada diaria** y **gimnasio de verbos** con frases generadas.
 - **Carrera**: preguntas contrarreloj con puntos.
-- **Hablar**: sonidos difíciles, imitación de frases, grabadora y conversación.
-- **Escuchar, leer y escribir**: diálogos, dictados, lecturas, artículos de dev.to y redacción con nota.
+- **Hablar**: sonidos difíciles, imitación de frases, grabadora y 48 conversaciones con preguntas propias.
+- **Escuchar, leer y escribir**: 60 diálogos, dictados, lecturas, artículos de dev.to y 48 temas de redacción con nota.
 - **Canciones y series** por nivel, con 70 canciones famosas en video oficial (sin letra, por derechos de autor), y una **libreta de errores** automática.
 
 ## Niveles, personaje y amigos

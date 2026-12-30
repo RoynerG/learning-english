@@ -1,4 +1,5 @@
 import type { Level } from '../lib/types'
+import { MORE_PROMPTS, type Prompt } from './prompts'
 
 /** Sonidos difíciles para hispanohablantes, con pares mínimos [palabra con el sonido, palabra confundible]. */
 export const SOUNDS: { id: string; ipa: string; name: string; tip: string; pairs: [string, string][]; phrases: string[] }[] = [
@@ -60,7 +61,7 @@ export const SERIES: { title: string; level: Level; accent: string; topic: strin
   { title: 'Peaky Blinders', level: 'C2', accent: 'Birmingham', topic: 'Drama histórico', why: 'Acento regional marcado. Pone a prueba el oído avanzado.', vocab: 'bookmaker=corredor de apuestas; razor=navaja; copper=policía (coloquial); allegiance=lealtad' },
 ]
 
-export const PROMPTS: { id: string; level: Level; title: string; task: string; min: number; useful: string[] }[] = [
+const FIRST: Prompt[] = [
   { id: 'w1', level: 'A1', title: 'Preséntate', task: 'Escribe quién eres, de dónde eres, a qué te dedicas y qué te gusta.', min: 30, useful: ['I am', 'I live in', 'I like', 'because'] },
   { id: 'w2', level: 'A1', title: 'Un día normal', task: 'Describe tu rutina de la mañana a la noche.', min: 40, useful: ['usually', 'then', 'at seven', 'never'] },
   { id: 'w3', level: 'A2', title: 'El fin de semana pasado', task: 'Cuenta qué hiciste, con quién y cómo te sentiste.', min: 60, useful: ['first', 'after that', 'finally', 'went'] },
@@ -72,18 +73,9 @@ export const PROMPTS: { id: string; level: Level; title: string; task: string; m
   { id: 'w9', level: 'C1', title: 'Propuesta persuasiva', task: 'Convence a la dirección de invertir en formación de idiomas para el equipo.', min: 200, useful: ['not only', 'it is essential that', 'arguably', 'in the long run'] },
   { id: 'w10', level: 'C2', title: 'Ensayo: ¿progreso o comodidad?', task: 'Analiza si la tecnología nos hace más libres o solo más cómodos. Cuida matices y tono.', min: 250, useful: ['nevertheless', 'let alone', 'by virtue of', 'be that as it may'] },
 ]
+export const PROMPTS: Prompt[] = [...FIRST, ...MORE_PROMPTS].sort((a, b) => a.level.localeCompare(b.level))
 
-export const TALKS: { id: string; level: Level; title: string; prompt: string; hints: string[] }[] = [
-  { id: 't1', level: 'A1', title: 'Introduce yourself', prompt: 'Hi! What is your name, and where are you from?', hints: ['My name is…', 'I am from…', 'I work as…'] },
-  { id: 't2', level: 'A2', title: 'Last weekend', prompt: 'Tell me about your last weekend. What did you do?', hints: ['On Saturday I…', 'Then we went…', 'It was…'] },
-  { id: 't3', level: 'A2', title: 'At a restaurant', prompt: 'Good evening! Are you ready to order?', hints: ['I would like…', 'Can I have…', 'How much is…?'] },
-  { id: 't4', level: 'B1', title: 'Job interview', prompt: 'Thanks for coming in. Could you tell me about yourself and your experience?', hints: ['I have been working…', 'I am good at…', 'I would like to…'] },
-  { id: 't5', level: 'B1', title: 'Tech support call', prompt: 'Hello, technical support. What seems to be the problem with your computer?', hints: ['It stopped working when…', 'I have already tried…'] },
-  { id: 't6', level: 'B2', title: 'Explain your code', prompt: 'I am reviewing your pull request. Why did you choose this approach?', hints: ['The main reason is…', 'If I had used…', 'The trade-off is…'] },
-  { id: 't7', level: 'B2', title: 'Debate: AI and jobs', prompt: 'Some people say AI will take most office jobs within a decade. Do you agree?', hints: ['I see your point, but…', 'For instance…', 'On the other hand…'] },
-  { id: 't8', level: 'C1', title: 'Negotiate a deadline', prompt: 'We really need this finished two weeks earlier than planned. Can you make that happen?', hints: ['It might be possible if…', 'I am afraid that…', 'What if we…?'] },
-  { id: 't9', level: 'C2', title: 'Talk to a skeptical investor', prompt: 'Frankly, I have heard a dozen pitches like yours this week. Why should I care?', hints: ['With all due respect…', 'What sets us apart is…'] },
-]
+export { TALKS } from './talks'
 
 export const CHANNELS: { name: string; for: string; url: string }[] = [
   { name: 'Francisco Ochoa • Inglés Fácil', for: 'Gramática explicada en español (A1–B1)', url: 'https://www.youtube.com/results?search_query=Francisco+Ochoa+Ingl%C3%A9s+F%C3%A1cil+Todo' },

@@ -3,6 +3,7 @@ import { FAMOUS as F1 } from '../src/content/famous'
 import { FAMOUS2 } from '../src/content/famous2'
 import { FAMOUS3 } from '../src/content/famous3'
 import { FAMOUS4 } from '../src/content/famous4'
+import { PROMPTS, TALKS } from '../src/content/extras'
 import { DECKS, DIALOGUES, READINGS, UNITS, hasWord, lookup, words } from '../src/lib/content'
 import { gap, lesson, levelExam, placementBlock, raceItems, skillExam, songGaps, weeklyExam } from '../src/lib/exercises'
 import { checkText, scoreSpeech } from '../src/lib/grade'
@@ -23,6 +24,13 @@ describe('contenido', () => {
     for (const u of UNITS) { expect(u.words.length, u.id).toBe(12); expect(u.sentences.length, u.id).toBeGreaterThanOrEqual(8); expect(u.quiz.length, u.id).toBeGreaterThanOrEqual(5); expect(new Set(u.sentences.map((x) => x.en)).size, u.id).toBe(u.sentences.length); expect(u.trap, u.id).toBeTruthy(); expect(u.notes.length).toBeGreaterThan(2) }
   })
   it('cada nivel tiene lecturas y diálogos', () => { for (const l of LEVELS) { expect(READINGS.some((r) => r.level === l)).toBe(true); expect(DIALOGUES.some((d) => d.level === l)).toBe(true) } })
+  it('práctica suficiente en cada nivel, sin repetidos', () => {
+    for (const l of LEVELS) { expect(DIALOGUES.filter((d) => d.level === l).length, l).toBeGreaterThanOrEqual(10); expect(TALKS.filter((t) => t.level === l).length, l).toBeGreaterThanOrEqual(8); expect(PROMPTS.filter((p) => p.level === l).length, l).toBeGreaterThanOrEqual(8) }
+    for (const xs of [DIALOGUES, TALKS, PROMPTS]) { expect(new Set(xs.map((x) => x.id)).size).toBe(xs.length); expect(new Set(xs.map((x) => x.title)).size).toBe(xs.length) }
+    for (const t of TALKS) { expect(t.next.length, t.id).toBe(5); expect(t.hints.length, t.id).toBeGreaterThanOrEqual(2); expect(t.es, t.id).toBeTruthy(); expect(t.prompt, t.id).toMatch(/[?!.]$/) }
+    for (const p of PROMPTS) { expect(p.useful.length, p.id).toBe(4); expect(p.min, p.id).toBeGreaterThanOrEqual(30) }
+    for (const d of DIALOGUES) { expect(d.lines.length, d.id).toBeGreaterThanOrEqual(6); expect(d.quiz.length, d.id).toBeGreaterThanOrEqual(2); for (const x of d.lines) expect(['A', 'B'], d.id).toContain(x.who) }
+  })
   it('todas las preguntas tienen opciones únicas', () => { for (const q of [...UNITS, ...READINGS, ...DIALOGUES].flatMap((x) => x.quiz)) { expect(new Set(q.options).size, q.q).toBe(q.options.length); expect(q.options.length, q.q).toBeGreaterThanOrEqual(3); expect(q.why, q.q).toBeTruthy() } })
   it('los ejemplos de los mazos contienen la palabra', () => { const bad = DECKS.filter((d) => !d.id.startsWith('v-')).flatMap((d) => d.words).filter((w) => !w.ex); expect(bad).toEqual([]) })
   it('más de 3.000 palabras distintas', () => { expect(new Set([...UNITS, ...READINGS, ...DECKS].flatMap((u) => u.words.map((w) => w.en.toLowerCase().replace(/ \(.*\)/, '')))).size).toBeGreaterThan(3000) })

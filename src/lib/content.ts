@@ -13,6 +13,7 @@ import ext2 from '../content/ext2'
 import ext3 from '../content/ext3'
 import readings2 from '../content/readings2'
 import dialogues2 from '../content/dialogues2'
+import dialogues3 from '../content/dialogues3'
 import { THEMES } from '../content/vocab'
 import { THEMES2 } from '../content/vocab2'
 import readingsRaw from '../content/readings'
@@ -75,7 +76,7 @@ export const READINGS: Reading[] = [readingsRaw, readings2].flatMap(blocks).map(
   return r
 })
 
-export const DIALOGUES: Dialogue[] = [dialoguesRaw, dialogues2].flatMap(blocks).map((ls) => {
+export const DIALOGUES: Dialogue[] = [dialoguesRaw, dialogues2, dialogues3].flatMap(blocks).map((ls) => {
   const [id, level, title] = cut(ls[0].slice(2))
   const d: Dialogue = { id, level: level as Level, title, lines: [], quiz: [] }
   for (const l of ls.slice(1)) {
@@ -83,7 +84,7 @@ export const DIALOGUES: Dialogue[] = [dialoguesRaw, dialogues2].flatMap(blocks).
     else d.lines.push({ who: l[0] as 'A' | 'B', text: l.slice(3) })
   }
   return d
-})
+}).sort((a, b) => a.level.localeCompare(b.level))
 
 export const DECKS = [...RAW_DECKS, ...THEMES, ...THEMES2].map((d) => ({ id: d.id, name: d.name, level: d.level as Level, words: words(d.raw, d.id) }))
 
