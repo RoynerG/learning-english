@@ -12,6 +12,7 @@ import ext1 from '../content/ext1'
 import ext2 from '../content/ext2'
 import ext3 from '../content/ext3'
 import readings2 from '../content/readings2'
+import readings3 from '../content/readings3'
 import dialogues2 from '../content/dialogues2'
 import dialogues3 from '../content/dialogues3'
 import { THEMES } from '../content/vocab'
@@ -64,7 +65,7 @@ for (const u of UNITS) for (const l of more.get(u.id) ?? []) {
 }
 export const unitById = (id: string) => UNITS.find((u) => u.id === id)
 
-export const READINGS: Reading[] = [readingsRaw, readings2].flatMap(blocks).map((ls) => {
+export const READINGS: Reading[] = [readingsRaw, readings2, readings3].flatMap(blocks).map((ls) => {
   const [id, level, cat, title] = cut(ls[0].slice(2))
   const r: Reading = { id, level: level as Level, cat, title, paras: [], words: [], quiz: [] }
   for (const l of ls.slice(1)) {

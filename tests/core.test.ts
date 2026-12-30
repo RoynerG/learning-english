@@ -26,7 +26,9 @@ describe('contenido', () => {
   it('cada nivel tiene lecturas y diálogos', () => { for (const l of LEVELS) { expect(READINGS.some((r) => r.level === l)).toBe(true); expect(DIALOGUES.some((d) => d.level === l)).toBe(true) } })
   it('práctica suficiente en cada nivel, sin repetidos', () => {
     for (const l of LEVELS) { expect(DIALOGUES.filter((d) => d.level === l).length, l).toBeGreaterThanOrEqual(10); expect(TALKS.filter((t) => t.level === l).length, l).toBeGreaterThanOrEqual(8); expect(PROMPTS.filter((p) => p.level === l).length, l).toBeGreaterThanOrEqual(8) }
-    for (const xs of [DIALOGUES, TALKS, PROMPTS]) { expect(new Set(xs.map((x) => x.id)).size).toBe(xs.length); expect(new Set(xs.map((x) => x.title)).size).toBe(xs.length) }
+    for (const l of LEVELS) expect(READINGS.filter((x) => x.level === l).length, l).toBeGreaterThanOrEqual(10)
+    for (const x of READINGS) { expect(x.paras.length, x.id).toBeGreaterThanOrEqual(3); expect(x.quiz.length, x.id).toBeGreaterThanOrEqual(2); expect(x.words.filter((w) => !w.es), x.id).toEqual([]) }
+    for (const xs of [READINGS, DIALOGUES, TALKS, PROMPTS]) { expect(new Set(xs.map((x) => x.id)).size).toBe(xs.length); expect(new Set(xs.map((x) => x.title)).size).toBe(xs.length) }
     for (const t of TALKS) { expect(t.next.length, t.id).toBe(5); expect(t.hints.length, t.id).toBeGreaterThanOrEqual(2); expect(t.es, t.id).toBeTruthy(); expect(t.prompt, t.id).toMatch(/[?!.]$/) }
     for (const p of PROMPTS) { expect(p.useful.length, p.id).toBe(4); expect(p.min, p.id).toBeGreaterThanOrEqual(30) }
     for (const d of DIALOGUES) { expect(d.lines.length, d.id).toBeGreaterThanOrEqual(6); expect(d.quiz.length, d.id).toBeGreaterThanOrEqual(2); for (const x of d.lines) expect(['A', 'B'], d.id).toContain(x.who) }
